@@ -1,5 +1,5 @@
 /**
- * ADQ Checklist — pre-nomination checklist for Good Articles / Featured Articles.
+ * Quality Checklist — pre-nomination checklist for Good Articles / Featured Articles.
  *
  * Adds a "GA/FA checklist" link to the Tools menu on article pages. Clicking it
  * opens a panel of criteria to tick off before nominating. Progress is saved in
@@ -15,24 +15,24 @@
 ( function () {
 	'use strict';
 
-	var STORAGE_PREFIX = 'adqchecklist:';
+	var STORAGE_PREFIX = 'qualitychecklist:';
 
 	var messages = {
 		en: {
-			'adqchecklist-portlet': 'GA/FA checklist',
-			'adqchecklist-portlet-tooltip': 'Open the Good/Featured Article pre-nomination checklist',
-			'adqchecklist-title': 'Pre-nomination checklist',
-			'adqchecklist-progress': '$1 / $2 criteria checked',
-			'adqchecklist-reset': 'Reset',
-			'adqchecklist-close': 'Close'
+			'qualitychecklist-portlet': 'GA/FA checklist',
+			'qualitychecklist-portlet-tooltip': 'Open the Good/Featured Article pre-nomination checklist',
+			'qualitychecklist-title': 'Pre-nomination checklist',
+			'qualitychecklist-progress': '$1 / $2 criteria checked',
+			'qualitychecklist-reset': 'Reset',
+			'qualitychecklist-close': 'Close'
 		},
 		fr: {
-			'adqchecklist-portlet': 'Checklist BA/AdQ',
-			'adqchecklist-portlet-tooltip': 'Ouvrir la liste de vérification avant proposition BA/AdQ',
-			'adqchecklist-title': 'Liste de vérification avant proposition',
-			'adqchecklist-progress': '$1 / $2 critères cochés',
-			'adqchecklist-reset': 'Réinitialiser',
-			'adqchecklist-close': 'Fermer'
+			'qualitychecklist-portlet': 'Checklist BA/AdQ',
+			'qualitychecklist-portlet-tooltip': 'Ouvrir la liste de vérification avant proposition BA/AdQ',
+			'qualitychecklist-title': 'Liste de vérification avant proposition',
+			'qualitychecklist-progress': '$1 / $2 critères cochés',
+			'qualitychecklist-reset': 'Réinitialiser',
+			'qualitychecklist-close': 'Fermer'
 		}
 	};
 
@@ -91,17 +91,17 @@
 	function buildPanel() {
 		var state = loadState();
 		var total = countItems();
-		var $progress = $( '<p>' ).addClass( 'adqchecklist-progress' );
+		var $progress = $( '<p>' ).addClass( 'qualitychecklist-progress' );
 
 		function updateProgress() {
 			var done = Object.keys( state ).filter( function ( k ) {
 				return state[ k ];
 			} ).length;
-			$progress.text( mw.msg( 'adqchecklist-progress', done, total ) );
+			$progress.text( mw.msg( 'qualitychecklist-progress', done, total ) );
 		}
 
-		var $panel = $( '<div>' ).attr( 'id', 'adqchecklist-panel' ).append(
-			$( '<h2>' ).text( mw.msg( 'adqchecklist-title' ) ),
+		var $panel = $( '<div>' ).attr( 'id', 'qualitychecklist-panel' ).append(
+			$( '<h2>' ).text( mw.msg( 'qualitychecklist-title' ) ),
 			$progress
 		);
 
@@ -110,7 +110,7 @@
 			section.items.forEach( function ( item ) {
 				var key = section.id + '.' + item.id;
 				var $box = $( '<input>' )
-					.attr( { type: 'checkbox', id: 'adqchecklist-' + key.replace( '.', '-' ) } )
+					.attr( { type: 'checkbox', id: 'qualitychecklist-' + key.replace( '.', '-' ) } )
 					.prop( 'checked', !!state[ key ] )
 					.on( 'change', function () {
 						state[ key ] = this.checked;
@@ -126,14 +126,14 @@
 		} );
 
 		$panel.append(
-			$( '<div>' ).addClass( 'adqchecklist-actions' ).append(
-				$( '<button>' ).text( mw.msg( 'adqchecklist-reset' ) ).on( 'click', function () {
+			$( '<div>' ).addClass( 'qualitychecklist-actions' ).append(
+				$( '<button>' ).text( mw.msg( 'qualitychecklist-reset' ) ).on( 'click', function () {
 					state = {};
 					saveState( state );
 					$panel.find( 'input[type=checkbox]' ).prop( 'checked', false );
 					updateProgress();
 				} ),
-				$( '<button>' ).text( mw.msg( 'adqchecklist-close' ) ).on( 'click', function () {
+				$( '<button>' ).text( mw.msg( 'qualitychecklist-close' ) ).on( 'click', function () {
 					$panel.remove();
 				} )
 			)
@@ -145,7 +145,7 @@
 
 	function togglePanel( e ) {
 		e.preventDefault();
-		var $existing = $( '#adqchecklist-panel' );
+		var $existing = $( '#qualitychecklist-panel' );
 		if ( $existing.length ) {
 			$existing.remove();
 		} else {
@@ -158,9 +158,9 @@
 		var link = mw.util.addPortletLink(
 			'p-tb',
 			'#',
-			mw.msg( 'adqchecklist-portlet' ),
-			't-adqchecklist',
-			mw.msg( 'adqchecklist-portlet-tooltip' )
+			mw.msg( 'qualitychecklist-portlet' ),
+			't-qualitychecklist',
+			mw.msg( 'qualitychecklist-portlet-tooltip' )
 		);
 		if ( link ) {
 			$( link ).on( 'click', togglePanel );

@@ -1,6 +1,6 @@
-/* ADQ Checklist — styles. Published on-wiki as User:<you>/adqchecklist.css */
+/* Quality Checklist — styles. Published on-wiki as User:<you>/qualitychecklist.css */
 
-#adqchecklist-panel {
+#qualitychecklist-panel {
 	position: fixed;
 	top: 4em;
 	right: 1em;
@@ -17,24 +17,24 @@
 	font-size: 0.875rem;
 }
 
-#adqchecklist-panel ul {
+#qualitychecklist-panel ul {
 	list-style: none;
 	margin: 0;
 }
 
-#adqchecklist-panel li {
+#qualitychecklist-panel li {
 	margin: 0.25em 0;
 }
 
-#adqchecklist-panel label {
+#qualitychecklist-panel label {
 	margin-left: 0.4em;
 }
 
-.adqchecklist-progress {
+.qualitychecklist-progress {
 	font-weight: bold;
 }
 
-.adqchecklist-actions {
+.qualitychecklist-actions {
 	display: flex;
 	gap: 0.5em;
 	justify-content: flex-end;
