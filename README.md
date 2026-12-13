@@ -24,8 +24,15 @@ On any article, it adds a **"GA/FA checklist"** link to the *Tools* menu. The li
 src/
   qualitychecklist.js    the user script
   qualitychecklist.css   its styles
+.claude/skills/          reference skills for AI coding agents (see below)
+scripts/                 sync-skills.sh and the list of skills it copies
+AGENTS.md, CLAUDE.md     instructions for AI coding agents
 .github/                 issue/PR templates and the CI lint workflow
 ```
+
+### Using an AI coding agent
+
+`AGENTS.md` holds the project rules for AI coding agents; `CLAUDE.md` loads it for Claude Code. `.claude/skills/` contains 20 skills from [Wikipedia-AI-Skills](https://github.com/fuzheado/Wikipedia-AI-Skills), covering the Wikimedia APIs, citations, page assessments, edit history and more. To update them, run `scripts/sync-skills.sh`; to add one, list it in `scripts/skills.txt` first.
 
 ## Development
 
@@ -53,3 +60,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 Released into the public domain under [the Unlicense](LICENSE). Anything published on a Wikimedia wiki is also released under CC BY-SA 4.0 and GFDL, as required by the [Wikimedia Terms of Use](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use). By contributing, you agree to release your contribution into the public domain under the Unlicense.
+
+The skills in `.claude/skills/` come from another project and keep their MIT licence: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
