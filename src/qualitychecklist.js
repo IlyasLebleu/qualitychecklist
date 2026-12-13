@@ -97,9 +97,21 @@
 		return h && el.matches( 'h2, h3, h4, h5, .mw-heading' ) ? h : null;
 	}
 
+	function flatten( parent ) {
+		var out = [];
+		Array.prototype.forEach.call( parent.children, function ( child ) {
+			if ( child.tagName === 'SECTION' ) {
+				out = out.concat( flatten( child ) );
+			} else {
+				out.push( child );
+			}
+		} );
+		return out;
+	}
+
 	function getSections( root ) {
 		var sections = [ { title: '', level: 1, nodes: [], el: null } ];
-		Array.prototype.forEach.call( root.children, function ( child ) {
+		flatten( root ).forEach( function ( child ) {
 			var h = headingOf( child );
 			if ( h ) {
 				sections.push( {
