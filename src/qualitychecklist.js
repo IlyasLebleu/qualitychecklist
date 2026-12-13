@@ -89,6 +89,7 @@
 			'qualitychecklist-fine': 'OK',
 			'qualitychecklist-section-sources': 'Sources',
 			'qualitychecklist-section-structure': 'Structure',
+			'qualitychecklist-section-prose': 'Prose',
 			'qualitychecklist-refs-label': 'The article has references',
 			'qualitychecklist-refs-bad': 'No reference list found.',
 			'qualitychecklist-uncited-label': 'Paragraphs are sourced',
@@ -103,6 +104,10 @@
 			'qualitychecklist-lead-why': 'The lead has $1 words.',
 			'qualitychecklist-short-label': 'No empty or very short section',
 			'qualitychecklist-short-why': '$1 sections have fewer than 50 words.',
+			'qualitychecklist-repeat-label': 'No repeated text',
+			'qualitychecklist-repeat-why': '$1 paragraphs repeat the same words.',
+			'qualitychecklist-refquality-label': 'References are complete',
+			'qualitychecklist-refquality-why': '$1 references have no title or link.',
 			'qualitychecklist-wiki-unsupported': 'The criteria only cover the French Wikipedia for now.'
 		},
 		fr: {
@@ -117,6 +122,7 @@
 			'qualitychecklist-fine': 'OK',
 			'qualitychecklist-section-sources': 'Sources',
 			'qualitychecklist-section-structure': 'Structure',
+			'qualitychecklist-section-prose': 'Prose',
 			'qualitychecklist-refs-label': 'L’article contient des références',
 			'qualitychecklist-refs-bad': 'Aucune liste de références trouvée.',
 			'qualitychecklist-uncited-label': 'Les paragraphes sont sourcés',
@@ -131,6 +137,10 @@
 			'qualitychecklist-lead-why': 'L’introduction compte $1 mots.',
 			'qualitychecklist-short-label': 'Aucune section vide ou très courte',
 			'qualitychecklist-short-why': '$1 sections font moins de 50 mots.',
+			'qualitychecklist-repeat-label': 'Aucun texte répété',
+			'qualitychecklist-repeat-why': '$1 paragraphes répètent les mêmes mots.',
+			'qualitychecklist-refquality-label': 'Les références sont complètes',
+			'qualitychecklist-refquality-why': '$1 références n’ont ni titre ni lien.',
 			'qualitychecklist-wiki-unsupported': 'Les critères ne couvrent pour l’instant que Wikipédia en français.'
 		}
 	};
@@ -165,6 +175,11 @@
 		return out;
 	}
 
+	function isReferenceList( node ) {
+		return node.matches( '.reflist, .mw-references-wrap, ol.references, .navbox, .mw-empty-elt' ) ||
+			!!node.querySelector( ':scope > ol.references' );
+	}
+
 	function getSections( root ) {
 		var sections = [ { title: '', level: 1, nodes: [], el: null } ];
 		flatten( root ).forEach( function ( child ) {
@@ -182,7 +197,9 @@
 		} );
 		return sections.map( function ( s, i ) {
 			s.hasChildren = !!sections[ i + 1 ] && sections[ i + 1 ].level > s.level;
-			s.words = wordCount( s.nodes.map( function ( n ) {
+			s.words = wordCount( s.nodes.filter( function ( n ) {
+				return !isReferenceList( n );
+			} ).map( function ( n ) {
 				return n.textContent;
 			} ).join( ' ' ) );
 			return s;
@@ -208,14 +225,28 @@
 			return s.el && !END_SECTIONS.test( s.title );
 		} );
 		var bodyParagraphs = [];
+		var allParagraphs = [];
 		sections.forEach( function ( s, i ) {
-			if ( i === 0 || !END_SECTIONS.test( s.title ) ) {
-				s.nodes.forEach( function ( n ) {
-					if ( n.tagName === 'P' ) {
+			s.nodes.forEach( function ( n ) {
+				if ( n.tagName === 'P' ) {
+					allParagraphs.push( n );
+					if ( i > 0 && !END_SECTIONS.test( s.title ) ) {
 						bodyParagraphs.push( n );
 					}
-				} );
-			}
+				}
+			} );
+		} );
+		var repeated = allParagraphs.filter( function ( p ) {
+			var words = p.textContent.toLowerCase().split( /[\s.,;:!?"'()«»[\]-]+/ ).filter( Boolean );
+			var seen = {};
+			words.forEach( function ( w ) {
+				seen[ w ] = true;
+			} );
+			return words.length >= 30 && Object.keys( seen ).length / words.length < 0.4;
+		} );
+		var weakRefs = Array.prototype.filter.call( root.querySelectorAll( 'ol.references li' ), function ( li ) {
+			return !li.querySelector( 'a[href]:not(.mw-cite-backlink a, .mw-cite-backlink)' ) &&
+				li.textContent.replace( /[\s↑^]+/g, ' ' ).trim().length < 40;
 		} );
 
 		var longParagraphs = bodyParagraphs.filter( function ( p ) {
@@ -278,6 +309,15 @@
 				passages: citeErrors
 			},
 			{
+				group: 'sources',
+				id: 'refquality',
+				status: status( false, weakRefs.length > 0 ),
+				why: mw.msg( 'qualitychecklist-refquality-why', weakRefs.length ),
+				passages: weakRefs.map( function ( li ) {
+					return passage( li );
+				} )
+			},
+			{
 				group: 'structure',
 				id: 'lead',
 				status: status( leadWords < 50, leadWords < 150 ),
@@ -291,6 +331,15 @@
 				why: mw.msg( 'qualitychecklist-short-why', short.length ),
 				passages: short.map( function ( s ) {
 					return passage( s.el, s.title );
+				} )
+			},
+			{
+				group: 'prose',
+				id: 'repeat',
+				status: status( repeated.length > 0 ),
+				why: mw.msg( 'qualitychecklist-repeat-why', repeated.length ),
+				passages: repeated.map( function ( p ) {
+					return passage( p );
 				} )
 			}
 		];
@@ -346,7 +395,7 @@
 		var root = document.querySelector( '#mw-content-text .mw-parser-output' );
 		var supported = mw.config.get( 'wgWikiID' ) === 'frwiki';
 		var criteria = supported ? runRules( root ) : [];
-		var groups = [ 'sources', 'structure' ].map( function ( g ) {
+		var groups = [ 'sources', 'structure', 'prose' ].map( function ( g ) {
 			return {
 				id: g,
 				items: criteria.filter( function ( c ) {
@@ -390,6 +439,8 @@
 					// * qualitychecklist-citeerrors-label
 					// * qualitychecklist-lead-label
 					// * qualitychecklist-short-label
+					// * qualitychecklist-repeat-label
+					// * qualitychecklist-refquality-label
 					return mw.msg( 'qualitychecklist-' + c.id + '-label' );
 				},
 				summary: function ( c ) {
