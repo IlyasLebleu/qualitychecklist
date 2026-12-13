@@ -5,7 +5,7 @@
  * opens a panel of criteria to tick off before nominating. Progress is saved in
  * the browser (localStorage), per article.
  *
- * Source & issues: https://github.com/<OWNER>/adqchecklist
+ * Source & issues: https://github.com/IlyasLebleu/qualitychecklist
  * Install: see README.md
  *
  * Released under the MIT License, and, when published on-wiki, also under
