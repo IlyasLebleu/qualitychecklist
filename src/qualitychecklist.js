@@ -87,6 +87,7 @@
 			'qualitychecklist-overall': 'Overall',
 			'qualitychecklist-problems': '$1 to fix',
 			'qualitychecklist-fine': 'OK',
+			'qualitychecklist-attention': 'To check',
 			'qualitychecklist-section-sources': 'Sources',
 			'qualitychecklist-section-structure': 'Structure',
 			'qualitychecklist-section-prose': 'Prose',
@@ -105,6 +106,16 @@
 			'qualitychecklist-short-label': 'No empty or very short section',
 			'qualitychecklist-short-why': '$1 sections have fewer than 50 words.',
 			'qualitychecklist-repeat-label': 'No repeated text',
+			'qualitychecklist-section-form': 'Form',
+			'qualitychecklist-wpcleaner-label': 'WPCleaner was used in the last week',
+			'qualitychecklist-wpcleaner-ok': 'Last WPCleaner edit: $1.',
+			'qualitychecklist-wpcleaner-old': 'Last WPCleaner edit: $1 (older than a week).',
+			'qualitychecklist-wpcleaner-none': 'No WPCleaner edit found in the last 30 days.',
+			'qualitychecklist-wpcleaner-pending': 'Checking the page history…',
+			'qualitychecklist-distinct-label': 'Enough different sources',
+			'qualitychecklist-distinct-why': '$1 different sources found (at least 5 expected).',
+			'qualitychecklist-bookpages-label': 'Books seem to give a page or chapter',
+			'qualitychecklist-bookpages-why': '$1 possible book references have no page or chapter number (indicative: book references take many forms).',
 			'qualitychecklist-repeat-why': '$1 passages repeat text, or a sentence already used elsewhere in the article.',
 			'qualitychecklist-refquality-label': 'References are complete',
 			'qualitychecklist-refquality-why': '$1 references have no title or link.',
@@ -120,6 +131,7 @@
 			'qualitychecklist-overall': 'Bilan',
 			'qualitychecklist-problems': '$1 à corriger',
 			'qualitychecklist-fine': 'OK',
+			'qualitychecklist-attention': 'À vérifier',
 			'qualitychecklist-section-sources': 'Sources',
 			'qualitychecklist-section-structure': 'Structure',
 			'qualitychecklist-section-prose': 'Prose',
@@ -138,6 +150,16 @@
 			'qualitychecklist-short-label': 'Aucune section vide ou très courte',
 			'qualitychecklist-short-why': '$1 sections font moins de 50 mots.',
 			'qualitychecklist-repeat-label': 'Aucun texte répété',
+			'qualitychecklist-section-form': 'Forme',
+			'qualitychecklist-wpcleaner-label': 'WPCleaner a été passé dans la semaine',
+			'qualitychecklist-wpcleaner-ok': 'Dernière modification avec WPCleaner : $1.',
+			'qualitychecklist-wpcleaner-old': 'Dernière modification avec WPCleaner : $1 (il y a plus d’une semaine).',
+			'qualitychecklist-wpcleaner-none': 'Aucune modification avec WPCleaner dans les 30 derniers jours.',
+			'qualitychecklist-wpcleaner-pending': 'Lecture de l’historique de la page…',
+			'qualitychecklist-distinct-label': 'Assez de sources différentes',
+			'qualitychecklist-distinct-why': '$1 sources différentes trouvées (au moins 5 attendues).',
+			'qualitychecklist-bookpages-label': 'Les ouvrages semblent préciser une page ou un chapitre',
+			'qualitychecklist-bookpages-why': '$1 références d’ouvrages possibles sans page ni chapitre (indicatif : les références d’ouvrages prennent de nombreuses formes).',
 			'qualitychecklist-repeat-why': '$1 passages répètent du texte, ou une phrase déjà employée ailleurs dans l’article.',
 			'qualitychecklist-refquality-label': 'Les références sont complètes',
 			'qualitychecklist-refquality-why': '$1 références n’ont ni titre ni lien.',
@@ -265,6 +287,20 @@
 		} ).concat( duplicates.map( function ( d ) {
 			return passage( d.el, d.text );
 		} ) );
+		var refItems = Array.prototype.slice.call( root.querySelectorAll( 'ol.references li' ) );
+		var sourceKeys = {};
+		refItems.forEach( function ( li ) {
+			var key = li.textContent.replace( /[↑^]/g, '' ).replace( /\b(pp?\.|pages?|chap(itre)?\.?)\s*[\d\-–ivxlc,\s]+/gi, '' )
+				.replace( /\(consulté[^)]*\)/gi, '' ).replace( /\s+/g, ' ' ).trim().toLowerCase().slice( 0, 45 );
+			if ( key.length > 5 ) {
+				sourceKeys[ key ] = true;
+			}
+		} );
+		var distinctCount = Object.keys( sourceKeys ).length;
+		var bookNoPage = refItems.filter( function ( li ) {
+			var isBook = li.querySelector( 'span.Z3988[title*="mtx:book"], a[href*="Ouvrages_de_r"], a[href*="isbn" i]' );
+			return isBook && !/\b(pp?\.|pages?|chap(itre)?\.?|§)\s*\d|\bp\.?\s*\d/i.test( li.textContent );
+		} );
 		var weakRefs = Array.prototype.filter.call( root.querySelectorAll( 'ol.references li' ), function ( li ) {
 			return !li.querySelector( 'a[href]:not(.mw-cite-backlink a, .mw-cite-backlink)' ) &&
 				li.textContent.replace( /[\s↑^]+/g, ' ' ).trim().length < 40;
@@ -339,6 +375,22 @@
 				} )
 			},
 			{
+				group: 'sources',
+				id: 'distinct',
+				status: status( distinctCount < 3, distinctCount < 5 ),
+				why: mw.msg( 'qualitychecklist-distinct-why', distinctCount ),
+				passages: []
+			},
+			{
+				group: 'sources',
+				id: 'bookpages',
+				status: status( false, bookNoPage.length > 0 ),
+				why: mw.msg( 'qualitychecklist-bookpages-why', bookNoPage.length ),
+				passages: bookNoPage.map( function ( li ) {
+					return passage( li );
+				} )
+			},
+			{
 				group: 'structure',
 				id: 'lead',
 				status: status( leadWords < 50, leadWords < 150 ),
@@ -360,6 +412,13 @@
 				status: status( repeatPassages.length > 0 ),
 				why: mw.msg( 'qualitychecklist-repeat-why', repeatPassages.length ),
 				passages: repeatPassages
+			},
+			{
+				group: 'form',
+				id: 'wpcleaner',
+				status: 'pending',
+				why: mw.msg( 'qualitychecklist-wpcleaner-pending' ),
+				passages: []
 			}
 		];
 	}
@@ -393,6 +452,37 @@
 		} );
 	}
 
+	function checkWpCleaner() {
+		var DAY = 24 * 3600 * 1000;
+		return $.ajax( {
+			url: mw.util.wikiScript( 'api' ),
+			dataType: 'json',
+			data: {
+				action: 'query',
+				prop: 'revisions',
+				titles: mw.config.get( 'wgPageName' ),
+				rvprop: 'tags|timestamp',
+				rvlimit: 'max',
+				format: 'json',
+				formatversion: 2
+			}
+		} ).then( function ( res ) {
+			var revs = res.query.pages[ 0 ].revisions || [];
+			var hit = revs.filter( function ( r ) {
+				return r.tags.indexOf( 'WPCleaner' ) !== -1 && Date.now() - Date.parse( r.timestamp ) <= 30 * DAY;
+			} )[ 0 ];
+			if ( !hit ) {
+				return { status: 'bad', why: mw.msg( 'qualitychecklist-wpcleaner-none' ) };
+			}
+			var date = hit.timestamp.slice( 0, 10 );
+			return Date.now() - Date.parse( hit.timestamp ) <= 7 * DAY ?
+				{ status: 'ok', why: mw.msg( 'qualitychecklist-wpcleaner-ok', date ) } :
+				{ status: 'warn', why: mw.msg( 'qualitychecklist-wpcleaner-old', date ) };
+		}, function () {
+			return { status: 'warn', why: mw.msg( 'qualitychecklist-wpcleaner-none' ) };
+		} );
+	}
+
 	function clearHighlight() {
 		Array.prototype.forEach.call( document.querySelectorAll( '.qualitychecklist-highlight' ), function ( el ) {
 			// The following classes are used here:
@@ -414,7 +504,7 @@
 		var root = document.querySelector( '#mw-content-text .mw-parser-output' );
 		var supported = mw.config.get( 'wgWikiID' ) === 'frwiki';
 		var criteria = supported ? runRules( root ) : [];
-		var groups = [ 'sources', 'structure', 'prose' ].map( function ( g ) {
+		var groups = [ 'sources', 'structure', 'prose', 'form' ].map( function ( g ) {
 			return {
 				id: g,
 				items: criteria.filter( function ( c ) {
@@ -428,14 +518,38 @@
 			data: function () {
 				return {
 					groups: groups,
-					overall: criteria.length ? overall( criteria ) : '',
 					quality: '',
 					qualityFailed: false,
 					supported: supported
 				};
 			},
+			computed: {
+				overall: function () {
+					var all = [];
+					this.groups.forEach( function ( g ) {
+						g.items.forEach( function ( c ) {
+							if ( c.status !== 'pending' ) {
+								all.push( c );
+							}
+						} );
+					} );
+					return all.length ? overall( all ) : '';
+				}
+			},
 			created: function () {
 				var vm = this;
+				if ( supported ) {
+					checkWpCleaner().then( function ( result ) {
+						vm.groups.forEach( function ( g ) {
+							g.items.forEach( function ( c ) {
+								if ( c.id === 'wpcleaner' ) {
+									c.status = result.status;
+									c.why = result.why;
+								}
+							} );
+						} );
+					} );
+				}
 				fetchQuality().then( function ( text ) {
 					vm.quality = text;
 				}, function () {
@@ -459,13 +573,17 @@
 					// * qualitychecklist-lead-label
 					// * qualitychecklist-short-label
 					// * qualitychecklist-repeat-label
+					// * qualitychecklist-wpcleaner-label
+					// * qualitychecklist-distinct-label
+					// * qualitychecklist-bookpages-label
 					// * qualitychecklist-refquality-label
 					return mw.msg( 'qualitychecklist-' + c.id + '-label' );
 				},
 				summary: function ( c ) {
-					return c.passages.length ?
-						mw.msg( 'qualitychecklist-problems', c.passages.length ) :
-						mw.msg( 'qualitychecklist-fine' );
+					if ( c.passages.length ) {
+						return mw.msg( 'qualitychecklist-problems', c.passages.length );
+					}
+					return c.status === 'ok' ? mw.msg( 'qualitychecklist-fine' ) : mw.msg( 'qualitychecklist-attention' );
 				}
 			},
 			template: [
