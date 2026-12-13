@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Wikipedia user script: pre-nomination checklist for Good and Featured Articles",
-  "license": "MIT",
+  "license": "Unlicense",
   "scripts": {
     "lint": "npm run lint:js && npm run lint:css",
     "lint:js": "eslint src",

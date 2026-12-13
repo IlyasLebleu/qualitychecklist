@@ -8,7 +8,7 @@
  * Source & issues: https://github.com/IlyasLebleu/qualitychecklist
  * Install: see README.md
  *
- * Released under the MIT License, and, when published on-wiki, also under
+ * Released into the public domain (the Unlicense). When published on-wiki, also under
  * CC BY-SA 4.0 and GFDL as required by the Wikimedia Terms of Use.
  */
 /* global mw, $ */

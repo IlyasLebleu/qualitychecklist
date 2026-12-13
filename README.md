@@ -52,4 +52,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). Anything published on a Wikimedia wiki is also released under CC BY-SA 4.0 and GFDL, as required by the [Wikimedia Terms of Use](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use). By contributing, you agree that your contribution can be published under all three licenses.
+Released into the public domain under [the Unlicense](LICENSE). Anything published on a Wikimedia wiki is also released under CC BY-SA 4.0 and GFDL, as required by the [Wikimedia Terms of Use](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use). By contributing, you agree to release your contribution into the public domain under the Unlicense.
