@@ -10,6 +10,8 @@ Thank you for helping! Contributions from both developers and experienced GA/FA 
 
 ## Workflow
 
+For people added to the repository: YOLO.
+For other contributors:
 1. Fork the repository, or create a branch if you have write access: `feature/<short-name>` or `fix/<short-name>`.
 2. Make your change in `src/`.
 3. Run `npm run lint`, then test on a real article (see README, *Testing a change*).
