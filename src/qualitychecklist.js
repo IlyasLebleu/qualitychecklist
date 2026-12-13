@@ -105,7 +105,7 @@
 			'qualitychecklist-short-label': 'No empty or very short section',
 			'qualitychecklist-short-why': '$1 sections have fewer than 50 words.',
 			'qualitychecklist-repeat-label': 'No repeated text',
-			'qualitychecklist-repeat-why': '$1 paragraphs repeat the same words.',
+			'qualitychecklist-repeat-why': '$1 passages repeat text, or a sentence already used elsewhere in the article.',
 			'qualitychecklist-refquality-label': 'References are complete',
 			'qualitychecklist-refquality-why': '$1 references have no title or link.',
 			'qualitychecklist-wiki-unsupported': 'The criteria only cover the French Wikipedia for now.'
@@ -138,7 +138,7 @@
 			'qualitychecklist-short-label': 'Aucune section vide ou très courte',
 			'qualitychecklist-short-why': '$1 sections font moins de 50 mots.',
 			'qualitychecklist-repeat-label': 'Aucun texte répété',
-			'qualitychecklist-repeat-why': '$1 paragraphes répètent les mêmes mots.',
+			'qualitychecklist-repeat-why': '$1 passages répètent du texte, ou une phrase déjà employée ailleurs dans l’article.',
 			'qualitychecklist-refquality-label': 'Les références sont complètes',
 			'qualitychecklist-refquality-why': '$1 références n’ont ni titre ni lien.',
 			'qualitychecklist-wiki-unsupported': 'Les critères ne couvrent pour l’instant que Wikipédia en français.'
@@ -244,6 +244,27 @@
 			} );
 			return words.length >= 30 && Object.keys( seen ).length / words.length < 0.4;
 		} );
+		var firstSeen = {};
+		var duplicates = [];
+		allParagraphs.forEach( function ( para ) {
+			var text = para.textContent.replace( /\[[^\]]{1,12}\]/g, '' );
+			( text.match( /[^.!?…]+[.!?…]+/g ) || [] ).forEach( function ( sentence ) {
+				var key = sentence.toLowerCase().replace( /\s+/g, ' ' ).trim();
+				if ( key.split( ' ' ).length < 8 ) {
+					return;
+				}
+				if ( firstSeen[ key ] && firstSeen[ key ] !== para ) {
+					duplicates.push( { el: para, text: sentence.trim(), first: firstSeen[ key ] } );
+				} else if ( !firstSeen[ key ] ) {
+					firstSeen[ key ] = para;
+				}
+			} );
+		} );
+		var repeatPassages = repeated.map( function ( para ) {
+			return passage( para );
+		} ).concat( duplicates.map( function ( d ) {
+			return passage( d.el, d.text );
+		} ) );
 		var weakRefs = Array.prototype.filter.call( root.querySelectorAll( 'ol.references li' ), function ( li ) {
 			return !li.querySelector( 'a[href]:not(.mw-cite-backlink a, .mw-cite-backlink)' ) &&
 				li.textContent.replace( /[\s↑^]+/g, ' ' ).trim().length < 40;
@@ -336,11 +357,9 @@
 			{
 				group: 'prose',
 				id: 'repeat',
-				status: status( repeated.length > 0 ),
-				why: mw.msg( 'qualitychecklist-repeat-why', repeated.length ),
-				passages: repeated.map( function ( p ) {
-					return passage( p );
-				} )
+				status: status( repeatPassages.length > 0 ),
+				why: mw.msg( 'qualitychecklist-repeat-why', repeatPassages.length ),
+				passages: repeatPassages
 			}
 		];
 	}
