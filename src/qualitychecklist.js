@@ -301,9 +301,10 @@
 			var isBook = li.querySelector( 'span.Z3988[title*="mtx:book"], a[href*="Ouvrages_de_r"], a[href*="isbn" i]' );
 			return isBook && !/\b(pp?\.|pages?|chap(itre)?\.?|§)\s*\d|\bp\.?\s*\d/i.test( li.textContent );
 		} );
-		var weakRefs = Array.prototype.filter.call( root.querySelectorAll( 'ol.references li' ), function ( li ) {
-			return !li.querySelector( 'a[href]:not(.mw-cite-backlink a, .mw-cite-backlink)' ) &&
-				li.textContent.replace( /[\s↑^]+/g, ' ' ).trim().length < 40;
+		var weakRefs = refItems.filter( function ( li ) {
+			var text = li.textContent.replace( /Revenir plus haut en\s*:?[\d\s]*/gi, '' ).replace( /[\s↑^]+/g, ' ' ).trim();
+			var pageOnly = /^((op\. ?cit\.|ibid\.?|id\.|ibidem|art\. ?cit\.)[ ,]*)?(pp?\.|page|pages)\s*[\d\-–, ]+\.?$/i.test( text );
+			return !pageOnly && !li.querySelector( 'a.external, a[href^="http"]:not(.mw-cite-backlink a)' ) && text.length < 40;
 		} );
 
 		var longParagraphs = bodyParagraphs.filter( function ( p ) {
