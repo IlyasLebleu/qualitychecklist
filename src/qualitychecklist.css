@@ -1,11 +1,12 @@
-/* Quality Checklist — styles. Published on-wiki as User:<you>/qualitychecklist.css */
+/* Quality Checklist: styles. Published on-wiki as User:<you>/qualitychecklist.css */
 
-#qualitychecklist-panel {
+.qualitychecklist-panel {
 	position: fixed;
 	top: 4em;
 	right: 1em;
 	z-index: 1000;
-	width: 22em;
+	box-sizing: border-box;
+	width: 26em;
 	max-height: 80vh;
 	overflow-y: auto;
 	padding: 0.5em 1em 1em;
@@ -17,26 +18,38 @@
 	font-size: 0.875rem;
 }
 
-#qualitychecklist-panel ul {
-	list-style: none;
-	margin: 0;
-}
-
-#qualitychecklist-panel li {
-	margin: 0.25em 0;
-}
-
-#qualitychecklist-panel label {
-	margin-left: 0.4em;
-}
-
-.qualitychecklist-progress {
-	font-weight: bold;
-}
-
-.qualitychecklist-actions {
+.qualitychecklist-head {
 	display: flex;
-	gap: 0.5em;
-	justify-content: flex-end;
-	margin-top: 1em;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.qualitychecklist-dot {
+	display: inline-block;
+	width: 0.8em;
+	height: 0.8em;
+	margin-right: 0.5em;
+	border-radius: 50%;
+	background: var( --border-color-base, #a2a9b1 );
+}
+
+.qualitychecklist-dot--ok {
+	background: var( --color-success, #177860 );
+}
+
+.qualitychecklist-dot--warn {
+	background: var( --color-warning, #edab00 );
+}
+
+.qualitychecklist-dot--bad {
+	background: var( --color-error, #d73333 );
+}
+
+.qualitychecklist-passages {
+	margin: 0.5em 0 0 1em;
+}
+
+.qualitychecklist-highlight {
+	background: var( --background-color-warning-subtle, #fef6e7 );
+	outline: 2px solid var( --color-warning, #edab00 );
 }

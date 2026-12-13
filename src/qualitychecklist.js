@@ -1,9 +1,10 @@
 /**
- * Quality Checklist — pre-nomination checklist for Good Articles / Featured Articles.
+ * Quality Checklist: criterion-by-criterion check of an article before a
+ * Good Article (BA) or Featured Article (AdQ) nomination.
  *
- * Adds a "GA/FA checklist" link to the Tools menu on article pages. Clicking it
- * opens a panel of criteria to tick off before nominating. Progress is saved in
- * the browser (localStorage), per article.
+ * Adds a link to the Tools menu. The panel shows the Lift Wing quality class,
+ * then a traffic light per criterion; opening a criterion lists the passages
+ * to fix, and clicking one scrolls to it and highlights it in the article.
  *
  * Source & issues: https://github.com/IlyasLebleu/qualitychecklist
  * Install: see README.md
@@ -11,146 +12,373 @@
  * Released into the public domain (the Unlicense). When published on-wiki, also under
  * CC BY-SA 4.0 and GFDL as required by the Wikimedia Terms of Use.
  */
-/* global mw, $ */
 ( function () {
 	'use strict';
 
-	var STORAGE_PREFIX = 'qualitychecklist:';
+	var LIFTWING = 'https://api.wikimedia.org/service/lw/inference/v1/models/';
+	var END_SECTIONS = /^(notes?|références?|notes et références|voir aussi|liens? externes?|bibliographie|sources?|articles? connexes?|annexes?)$/i;
+	var NEEDS_SOURCE = /référence nécessaire|source nécessaire|citation needed|passage à sourcer|source insuffisante|à sourcer/i;
+	var DEAD_LINK = /lien brisé|dead link|lien mort/i;
 
 	var messages = {
 		en: {
-			'qualitychecklist-portlet': 'GA/FA checklist',
-			'qualitychecklist-portlet-tooltip': 'Open the Good/Featured Article pre-nomination checklist',
+			'qualitychecklist-portlet': 'BA/AdQ checklist',
+			'qualitychecklist-portlet-tooltip': 'Check this article against the Good Article criteria',
 			'qualitychecklist-title': 'Pre-nomination checklist',
-			'qualitychecklist-progress': '$1 / $2 criteria checked',
-			'qualitychecklist-reset': 'Reset',
-			'qualitychecklist-close': 'Close'
+			'qualitychecklist-close': 'Close',
+			'qualitychecklist-class': 'Lift Wing estimate',
+			'qualitychecklist-class-unavailable': 'Lift Wing estimate unavailable',
+			'qualitychecklist-overall': 'Overall',
+			'qualitychecklist-problems': '$1 to fix',
+			'qualitychecklist-fine': 'OK',
+			'qualitychecklist-section-sources': 'Sources',
+			'qualitychecklist-section-structure': 'Structure',
+			'qualitychecklist-refs-label': 'The article has references',
+			'qualitychecklist-refs-bad': 'No reference list found.',
+			'qualitychecklist-uncited-label': 'Paragraphs are sourced',
+			'qualitychecklist-uncited-why': '$1 of $2 long paragraphs have no reference.',
+			'qualitychecklist-needref-label': 'No “reference needed” tag',
+			'qualitychecklist-needref-why': '$1 passages are flagged as needing a source.',
+			'qualitychecklist-deadlinks-label': 'No dead link tag',
+			'qualitychecklist-deadlinks-why': '$1 sources are flagged as dead links.',
+			'qualitychecklist-citeerrors-label': 'No reference error',
+			'qualitychecklist-citeerrors-why': '$1 reference errors in the text or the list.',
+			'qualitychecklist-lead-label': 'The lead is developed',
+			'qualitychecklist-lead-why': 'The lead has $1 words.',
+			'qualitychecklist-short-label': 'No empty or very short section',
+			'qualitychecklist-short-why': '$1 sections have fewer than 50 words.',
+			'qualitychecklist-wiki-unsupported': 'The criteria only cover the French Wikipedia for now.'
 		},
 		fr: {
 			'qualitychecklist-portlet': 'Checklist BA/AdQ',
-			'qualitychecklist-portlet-tooltip': 'Ouvrir la liste de vérification avant proposition BA/AdQ',
+			'qualitychecklist-portlet-tooltip': 'Vérifier cet article par rapport aux critères du Bon article',
 			'qualitychecklist-title': 'Liste de vérification avant proposition',
-			'qualitychecklist-progress': '$1 / $2 critères cochés',
-			'qualitychecklist-reset': 'Réinitialiser',
-			'qualitychecklist-close': 'Fermer'
+			'qualitychecklist-close': 'Fermer',
+			'qualitychecklist-class': 'Estimation Lift Wing',
+			'qualitychecklist-class-unavailable': 'Estimation Lift Wing indisponible',
+			'qualitychecklist-overall': 'Bilan',
+			'qualitychecklist-problems': '$1 à corriger',
+			'qualitychecklist-fine': 'OK',
+			'qualitychecklist-section-sources': 'Sources',
+			'qualitychecklist-section-structure': 'Structure',
+			'qualitychecklist-refs-label': 'L’article contient des références',
+			'qualitychecklist-refs-bad': 'Aucune liste de références trouvée.',
+			'qualitychecklist-uncited-label': 'Les paragraphes sont sourcés',
+			'qualitychecklist-uncited-why': '$1 paragraphes longs sur $2 n’ont aucune référence.',
+			'qualitychecklist-needref-label': 'Aucun bandeau « référence nécessaire »',
+			'qualitychecklist-needref-why': '$1 passages sont signalés comme à sourcer.',
+			'qualitychecklist-deadlinks-label': 'Aucun lien brisé signalé',
+			'qualitychecklist-deadlinks-why': '$1 sources sont signalées comme liens brisés.',
+			'qualitychecklist-citeerrors-label': 'Aucune erreur de référence',
+			'qualitychecklist-citeerrors-why': '$1 erreurs de référence dans le texte ou la liste.',
+			'qualitychecklist-lead-label': 'L’introduction est développée',
+			'qualitychecklist-lead-why': 'L’introduction compte $1 mots.',
+			'qualitychecklist-short-label': 'Aucune section vide ou très courte',
+			'qualitychecklist-short-why': '$1 sections font moins de 50 mots.',
+			'qualitychecklist-wiki-unsupported': 'Les critères ne couvrent pour l’instant que Wikipédia en français.'
 		}
 	};
 
-	/**
-	 * Checklist definition. Each section has an id, a label per language and a
-	 * list of items. Keep ids stable: they are used as storage keys.
-	 * TODO: refine against the actual criteria of the target wiki.
-	 */
-	var checklist = [
-		{
-			id: 'content',
-			label: { en: 'Content', fr: 'Contenu' },
-			items: [
-				{ id: 'comprehensive', en: 'Covers all major aspects of the topic', fr: 'Couvre tous les aspects majeurs du sujet' },
-				{ id: 'neutral', en: 'Neutral point of view', fr: 'Neutralité de point de vue' },
-				{ id: 'stable', en: 'Stable (no ongoing edit war)', fr: 'Stable (pas de guerre d’édition en cours)' }
-			]
-		},
-		{
-			id: 'sources',
-			label: { en: 'Sources', fr: 'Sources' },
-			items: [
-				{ id: 'cited', en: 'All claims are backed by reliable sources', fr: 'Toutes les affirmations sont sourcées par des sources fiables' },
-				{ id: 'format', en: 'References are consistently formatted', fr: 'Les références sont formatées de manière homogène' }
-			]
-		},
-		{
-			id: 'style',
-			label: { en: 'Style & layout', fr: 'Style et mise en page' },
-			items: [
-				{ id: 'lead', en: 'Lead section summarises the article', fr: 'Le résumé introductif synthétise l’article' },
-				{ id: 'mos', en: 'Follows the Manual of Style', fr: 'Respecte les conventions de style' },
-				{ id: 'images', en: 'Images are freely licensed and captioned', fr: 'Les images sont sous licence libre et légendées' }
-			]
-		}
-	];
+	var lang = mw.config.get( 'wgUserLanguage' ) === 'fr' ? 'fr' : 'en';
+	var targets = [];
 
-	var lang = mw.config.get( 'wgUserLanguage' ) === 'fr' ||
-		mw.config.get( 'wgContentLanguage' ) === 'fr' ? 'fr' : 'en';
-	var storageKey = STORAGE_PREFIX + mw.config.get( 'wgArticleId' );
-
-	function loadState() {
-		return mw.storage.getObject( storageKey ) || {};
+	function wordCount( text ) {
+		return text.split( /\s+/ ).filter( Boolean ).length;
 	}
 
-	function saveState( state ) {
-		mw.storage.setObject( storageKey, state );
+	function passage( el, text ) {
+		targets.push( el );
+		var clean = ( text || el.textContent ).replace( /\s+/g, ' ' ).trim();
+		return { id: targets.length - 1, text: clean.length > 140 ? clean.slice( 0, 137 ) + '…' : clean };
 	}
 
-	function countItems() {
-		return checklist.reduce( function ( n, section ) {
-			return n + section.items.length;
-		}, 0 );
+	function headingOf( el ) {
+		var h = el.matches( 'h2, h3, h4, h5' ) ? el : el.querySelector( ':scope > h2, :scope > h3, :scope > h4, :scope > h5' );
+		return h && el.matches( 'h2, h3, h4, h5, .mw-heading' ) ? h : null;
 	}
 
-	function buildPanel() {
-		var state = loadState();
-		var total = countItems();
-		var $progress = $( '<p>' ).addClass( 'qualitychecklist-progress' );
+	function flatten( parent ) {
+		var out = [];
+		Array.prototype.forEach.call( parent.children, function ( child ) {
+			if ( child.tagName === 'SECTION' ) {
+				out = out.concat( flatten( child ) );
+			} else {
+				out.push( child );
+			}
+		} );
+		return out;
+	}
 
-		function updateProgress() {
-			var done = Object.keys( state ).filter( function ( k ) {
-				return state[ k ];
-			} ).length;
-			$progress.text( mw.msg( 'qualitychecklist-progress', done, total ) );
-		}
+	function getSections( root ) {
+		var sections = [ { title: '', level: 1, nodes: [], el: null } ];
+		flatten( root ).forEach( function ( child ) {
+			var h = headingOf( child );
+			if ( h ) {
+				sections.push( {
+					title: h.textContent.replace( /\[.*?\]/g, '' ).trim(),
+					level: Number( h.tagName.charAt( 1 ) ),
+					nodes: [],
+					el: child
+				} );
+			} else {
+				sections[ sections.length - 1 ].nodes.push( child );
+			}
+		} );
+		return sections.map( function ( s, i ) {
+			s.hasChildren = !!sections[ i + 1 ] && sections[ i + 1 ].level > s.level;
+			s.words = wordCount( s.nodes.map( function ( n ) {
+				return n.textContent;
+			} ).join( ' ' ) );
+			return s;
+		} );
+	}
 
-		var $panel = $( '<div>' ).attr( 'id', 'qualitychecklist-panel' ).append(
-			$( '<h2>' ).text( mw.msg( 'qualitychecklist-title' ) ),
-			$progress
-		);
+	function status( bad, warn ) {
+		return bad ? 'bad' : ( warn ? 'warn' : 'ok' );
+	}
 
-		checklist.forEach( function ( section ) {
-			var $list = $( '<ul>' );
-			section.items.forEach( function ( item ) {
-				var key = section.id + '.' + item.id;
-				var $box = $( '<input>' )
-					.attr( { type: 'checkbox', id: 'qualitychecklist-' + key.replace( '.', '-' ) } )
-					.prop( 'checked', !!state[ key ] )
-					.on( 'change', function () {
-						state[ key ] = this.checked;
-						saveState( state );
-						updateProgress();
-					} );
-				$list.append( $( '<li>' ).append(
-					$box,
-					$( '<label>' ).attr( 'for', $box.attr( 'id' ) ).text( item[ lang ] )
-				) );
-			} );
-			$panel.append( $( '<h3>' ).text( section.label[ lang ] ), $list );
+	function inlineTemplates( root, pattern ) {
+		return Array.prototype.filter.call( root.querySelectorAll( '.Inline-Template, .need_ref_tag' ), function ( el ) {
+			return pattern.test( el.textContent );
+		} ).map( function ( el ) {
+			return passage( el.closest( 'p, li, td' ) || el );
+		} );
+	}
+
+	function runRules( root ) {
+		targets = [];
+		var sections = getSections( root );
+		var body = sections.filter( function ( s ) {
+			return s.el && !END_SECTIONS.test( s.title );
+		} );
+		var bodyParagraphs = [];
+		sections.forEach( function ( s, i ) {
+			if ( i === 0 || !END_SECTIONS.test( s.title ) ) {
+				s.nodes.forEach( function ( n ) {
+					if ( n.tagName === 'P' ) {
+						bodyParagraphs.push( n );
+					}
+				} );
+			}
 		} );
 
-		$panel.append(
-			$( '<div>' ).addClass( 'qualitychecklist-actions' ).append(
-				$( '<button>' ).text( mw.msg( 'qualitychecklist-reset' ) ).on( 'click', function () {
-					state = {};
-					saveState( state );
-					$panel.find( 'input[type=checkbox]' ).prop( 'checked', false );
-					updateProgress();
-				} ),
-				$( '<button>' ).text( mw.msg( 'qualitychecklist-close' ) ).on( 'click', function () {
-					$panel.remove();
-				} )
-			)
+		var longParagraphs = bodyParagraphs.filter( function ( p ) {
+			return p.textContent.length >= 200;
+		} );
+		var uncited = longParagraphs.filter( function ( p ) {
+			return !p.querySelector( 'sup.reference' );
+		} );
+		var needRef = inlineTemplates( root, NEEDS_SOURCE );
+		var deadLinks = inlineTemplates( root, DEAD_LINK );
+		var citeErrors = Array.prototype.map.call(
+			root.querySelectorAll( '.mw-ext-cite-error, .cite_error, ol.references .error' ),
+			function ( el ) {
+				return passage( el.closest( 'p, li' ) || el );
+			}
 		);
+		var refCount = root.querySelectorAll( 'ol.references li' ).length;
+		var leadWords = sections[ 0 ].words;
+		var short = body.filter( function ( s ) {
+			return !s.hasChildren && s.words < 50;
+		} );
+		var ratio = longParagraphs.length ? uncited.length / longParagraphs.length : 0;
 
-		updateProgress();
-		return $panel;
+		return [
+			{
+				group: 'sources',
+				id: 'refs',
+				status: refCount ? 'ok' : 'bad',
+				why: refCount ? '' : mw.msg( 'qualitychecklist-refs-bad' ),
+				passages: []
+			},
+			{
+				group: 'sources',
+				id: 'uncited',
+				status: status( ratio > 0.25, uncited.length > 0 ),
+				why: mw.msg( 'qualitychecklist-uncited-why', uncited.length, longParagraphs.length ),
+				passages: uncited.map( function ( p ) {
+					return passage( p );
+				} )
+			},
+			{
+				group: 'sources',
+				id: 'needref',
+				status: status( needRef.length > 0 ),
+				why: mw.msg( 'qualitychecklist-needref-why', needRef.length ),
+				passages: needRef
+			},
+			{
+				group: 'sources',
+				id: 'deadlinks',
+				status: status( false, deadLinks.length > 0 ),
+				why: mw.msg( 'qualitychecklist-deadlinks-why', deadLinks.length ),
+				passages: deadLinks
+			},
+			{
+				group: 'sources',
+				id: 'citeerrors',
+				status: status( citeErrors.length > 0 ),
+				why: mw.msg( 'qualitychecklist-citeerrors-why', citeErrors.length ),
+				passages: citeErrors
+			},
+			{
+				group: 'structure',
+				id: 'lead',
+				status: status( leadWords < 50, leadWords < 150 ),
+				why: mw.msg( 'qualitychecklist-lead-why', leadWords ),
+				passages: []
+			},
+			{
+				group: 'structure',
+				id: 'short',
+				status: status( short.length > 3, short.length > 0 ),
+				why: mw.msg( 'qualitychecklist-short-why', short.length ),
+				passages: short.map( function ( s ) {
+					return passage( s.el, s.title );
+				} )
+			}
+		];
 	}
 
-	function togglePanel( e ) {
-		e.preventDefault();
-		var $existing = $( '#qualitychecklist-panel' );
-		if ( $existing.length ) {
-			$existing.remove();
-		} else {
-			$( document.body ).append( buildPanel() );
-		}
+	function overall( criteria ) {
+		var all = criteria.map( function ( c ) {
+			return c.status;
+		} );
+		return all.indexOf( 'bad' ) !== -1 ? 'bad' : ( all.indexOf( 'warn' ) !== -1 ? 'warn' : 'ok' );
+	}
+
+	function fetchQuality() {
+		var wiki = mw.config.get( 'wgWikiID' );
+		var rev = mw.config.get( 'wgCurRevisionId' );
+		return $.ajax( {
+			url: LIFTWING + wiki + '-articlequality:predict',
+			type: 'POST',
+			contentType: 'application/json',
+			dataType: 'json',
+			data: JSON.stringify( { rev_id: rev } ) // eslint-disable-line camelcase
+		} ).then( function ( res ) {
+			var score = res[ wiki ].scores[ rev ].articlequality.score;
+			var ranked = Object.keys( score.probability ).map( function ( k ) {
+				return { name: k, pct: Math.round( score.probability[ k ] * 100 ) };
+			} ).sort( function ( a, b ) {
+				return b.pct - a.pct;
+			} ).slice( 0, 3 );
+			return ranked.map( function ( r ) {
+				return r.name + ' ' + r.pct + ' %';
+			} ).join( ' · ' );
+		} );
+	}
+
+	function clearHighlight() {
+		Array.prototype.forEach.call( document.querySelectorAll( '.qualitychecklist-highlight' ), function ( el ) {
+			// The following classes are used here:
+			// * qualitychecklist-highlight
+			el.classList.remove( 'qualitychecklist-highlight' );
+		} );
+	}
+
+	function highlight( id ) {
+		clearHighlight();
+		var el = targets[ id ];
+		el.scrollIntoView( { behavior: 'smooth', block: 'center' } );
+		// The following classes are used here:
+		// * qualitychecklist-highlight
+		el.classList.add( 'qualitychecklist-highlight' );
+	}
+
+	function mount( Vue, Codex ) {
+		var root = document.querySelector( '#mw-content-text .mw-parser-output' );
+		var supported = mw.config.get( 'wgWikiID' ) === 'frwiki';
+		var criteria = supported ? runRules( root ) : [];
+		var groups = [ 'sources', 'structure' ].map( function ( g ) {
+			return {
+				id: g,
+				items: criteria.filter( function ( c ) {
+					return c.group === g;
+				} )
+			};
+		} );
+
+		var $mount = $( '<div>' ).attr( 'id', 'qualitychecklist-panel' ).addClass( 'qualitychecklist-panel' ).appendTo( document.body );
+		var app = Vue.createMwApp( {
+			data: function () {
+				return {
+					groups: groups,
+					overall: criteria.length ? overall( criteria ) : '',
+					quality: '',
+					qualityFailed: false,
+					supported: supported
+				};
+			},
+			created: function () {
+				var vm = this;
+				fetchQuality().then( function ( text ) {
+					vm.quality = text;
+				}, function () {
+					vm.qualityFailed = true;
+				} );
+			},
+			methods: {
+				close: function () {
+					clearHighlight();
+					app.unmount();
+					$mount.remove();
+				},
+				go: highlight,
+				label: function ( c ) {
+					// Messages that can be used here:
+					// * qualitychecklist-refs-label
+					// * qualitychecklist-uncited-label
+					// * qualitychecklist-needref-label
+					// * qualitychecklist-deadlinks-label
+					// * qualitychecklist-citeerrors-label
+					// * qualitychecklist-lead-label
+					// * qualitychecklist-short-label
+					return mw.msg( 'qualitychecklist-' + c.id + '-label' );
+				},
+				summary: function ( c ) {
+					return c.passages.length ?
+						mw.msg( 'qualitychecklist-problems', c.passages.length ) :
+						mw.msg( 'qualitychecklist-fine' );
+				}
+			},
+			template: [
+				'<div>',
+				'<div class="qualitychecklist-head">',
+				'<h2>{{ $i18n( "qualitychecklist-title" ).text() }}</h2>',
+				'<cdx-button weight="quiet" aria-label="close" @click="close">✕</cdx-button>',
+				'</div>',
+				'<p class="qualitychecklist-quality">',
+				'<strong>{{ $i18n( "qualitychecklist-class" ).text() }}</strong> ',
+				'<span v-if="quality">{{ quality }}</span>',
+				'<span v-else-if="qualityFailed">{{ $i18n( "qualitychecklist-class-unavailable" ).text() }}</span>',
+				'</p>',
+				'<p v-if="!supported">{{ $i18n( "qualitychecklist-wiki-unsupported" ).text() }}</p>',
+				'<p v-else class="qualitychecklist-overall">',
+				// The following classes are used here:
+				// * qualitychecklist-dot--ok, qualitychecklist-dot--warn, qualitychecklist-dot--bad
+				'<span :class="\'qualitychecklist-dot qualitychecklist-dot--\' + overall"></span>',
+				'<strong>{{ $i18n( "qualitychecklist-overall" ).text() }}</strong>',
+				'</p>',
+				'<template v-for="g in groups" :key="g.id">',
+				'<h3>{{ $i18n( "qualitychecklist-section-" + g.id ).text() }}</h3>',
+				'<cdx-accordion v-for="c in g.items" :key="c.id">',
+				'<template #title>',
+				'<span :class="\'qualitychecklist-dot qualitychecklist-dot--\' + c.status"></span>{{ label( c ) }}',
+				'</template>',
+				'<template #description>{{ summary( c ) }}</template>',
+				'<p v-if="c.why">{{ c.why }}</p>',
+				'<ul v-if="c.passages.length" class="qualitychecklist-passages">',
+				'<li v-for="p in c.passages" :key="p.id"><a href="#" @click.prevent="go( p.id )">{{ p.text }}</a></li>',
+				'</ul>',
+				'</cdx-accordion>',
+				'</template>',
+				'</div>'
+			].join( '' )
+		} );
+		app.component( 'cdx-button', Codex.CdxButton );
+		app.component( 'cdx-accordion', Codex.CdxAccordion );
+		app.mount( $mount[ 0 ] );
 	}
 
 	function init() {
@@ -162,18 +390,26 @@
 			't-qualitychecklist',
 			mw.msg( 'qualitychecklist-portlet-tooltip' )
 		);
-		if ( link ) {
-			$( link ).on( 'click', togglePanel );
+		if ( !link ) {
+			return;
 		}
+		$( link ).on( 'click', function ( e ) {
+			e.preventDefault();
+			if ( document.getElementById( 'qualitychecklist-panel' ) ) {
+				return;
+			}
+			mw.loader.using( [ 'vue', '@wikimedia/codex' ] ).then( function ( require ) {
+				mount( require( 'vue' ), require( '@wikimedia/codex' ) );
+			} );
+		} );
 	}
 
-	// Only run on existing articles in the main namespace, in view mode.
 	if (
 		mw.config.get( 'wgNamespaceNumber' ) === 0 &&
 		mw.config.get( 'wgArticleId' ) > 0 &&
 		mw.config.get( 'wgAction' ) === 'view'
 	) {
-		mw.loader.using( [ 'mediawiki.util', 'mediawiki.storage' ] ).then( function () {
+		mw.loader.using( 'mediawiki.util' ).then( function () {
 			$( init );
 		} );
 	}
