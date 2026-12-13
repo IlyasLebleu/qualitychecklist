@@ -20,6 +20,62 @@
 	var NEEDS_SOURCE = /référence nécessaire|source nécessaire|citation needed|passage à sourcer|source insuffisante|à sourcer/i;
 	var DEAD_LINK = /lien brisé|dead link|lien mort/i;
 
+	var STYLES = [
+		'.qualitychecklist-panel {',
+		'  position: fixed;',
+		'  top: 4em;',
+		'  right: 1em;',
+		'  z-index: 1000;',
+		'  box-sizing: border-box;',
+		'  width: 26em;',
+		'  max-height: 80vh;',
+		'  overflow-y: auto;',
+		'  padding: 0.5em 1em 1em;',
+		'  background: var( --background-color-base, #fff );',
+		'  color: var( --color-base, #202122 );',
+		'  border: 1px solid var( --border-color-base, #a2a9b1 );',
+		'  border-radius: 2px;',
+		'  box-shadow: 0 2px 6px rgba( 0, 0, 0, 0.2 );',
+		'  font-size: 0.875rem;',
+		'}',
+		'',
+		'.qualitychecklist-head {',
+		'  display: flex;',
+		'  align-items: center;',
+		'  justify-content: space-between;',
+		'}',
+		'',
+		'.qualitychecklist-dot {',
+		'  display: inline-block;',
+		'  width: 0.8em;',
+		'  height: 0.8em;',
+		'  margin-right: 0.5em;',
+		'  border-radius: 50%;',
+		'  background: var( --border-color-base, #a2a9b1 );',
+		'}',
+		'',
+		'.qualitychecklist-dot--ok {',
+		'  background: var( --color-success, #177860 );',
+		'}',
+		'',
+		'.qualitychecklist-dot--warn {',
+		'  background: var( --color-warning, #edab00 );',
+		'}',
+		'',
+		'.qualitychecklist-dot--bad {',
+		'  background: var( --color-error, #d73333 );',
+		'}',
+		'',
+		'.qualitychecklist-passages {',
+		'  margin: 0.5em 0 0 1em;',
+		'}',
+		'',
+		'.qualitychecklist-highlight {',
+		'  background: var( --background-color-warning-subtle, #fef6e7 );',
+		'  outline: 2px solid var( --color-warning, #edab00 );',
+		'}'
+	].join( '\n' );
+
 	var messages = {
 		en: {
 			'qualitychecklist-portlet': 'BA/AdQ checklist',
@@ -383,6 +439,7 @@
 
 	function init() {
 		mw.messages.set( messages[ lang ] );
+		mw.util.addCSS( STYLES );
 		var link = mw.util.addPortletLink(
 			'p-tb',
 			'#',
