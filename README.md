@@ -8,12 +8,11 @@ On any article, it adds a **"GA/FA checklist"** link to the *Tools* menu. The li
 
 ## Installation (on-wiki)
 
-1. Publish the script on your user subpages (see *Deployment* below), or use an existing copy.
+1. Publish `src/qualitychecklist.js` on your user subpage (see *Deployment* below), or use an existing copy.
 2. Add the following line to your [common.js](https://en.wikipedia.org/wiki/Special:MyPage/common.js) (or `Spécial:MaPage/common.js` on fr.wikipedia):
 
    ```js
    mw.loader.load( '//en.wikipedia.org/w/index.php?title=User:<USERNAME>/qualitychecklist.js&action=raw&ctype=text/javascript' );
-   mw.loader.load( '//en.wikipedia.org/w/index.php?title=User:<USERNAME>/qualitychecklist.css&action=raw&ctype=text/css', 'text/css' );
    ```
 
 3. Bypass your browser cache, then open any article.
@@ -22,8 +21,7 @@ On any article, it adds a **"GA/FA checklist"** link to the *Tools* menu. The li
 
 ```
 src/
-  qualitychecklist.js    the user script
-  qualitychecklist.css   its styles
+  qualitychecklist.js    the user script (styles are embedded in it)
 .github/                 issue/PR templates and the CI lint workflow
 ```
 
@@ -33,18 +31,18 @@ Requirements: Node.js 18 or later (only needed for linting).
 
 ```sh
 npm install
-npm run lint        # ESLint (Wikimedia config) + Stylelint
+npm run lint        # ESLint (Wikimedia config)
 ```
 
 ### Testing a change without publishing
 
-Open any Wikipedia article, open the browser dev tools console, and paste the contents of `src/qualitychecklist.js`. For styles, use `mw.util.addCSS( '...' )`.
+Open any Wikipedia article, open the browser dev tools console, and paste the contents of `src/qualitychecklist.js`.
 
 You can also load your local copy from a branch on GitHub through a CDN that serves raw files with the correct MIME type. Do this only for testing, and only on your own account.
 
 ### Deployment
 
-The on-wiki copy is the published version. After a change is merged into `main`, a maintainer copies `src/qualitychecklist.js` and `src/qualitychecklist.css` to `User:<USERNAME>/qualitychecklist.js` and `.css`, with an edit summary that links to the commit.
+The on-wiki copy is the published version. After a change is merged into `main`, a maintainer copies `src/qualitychecklist.js` to `User:<USERNAME>/qualitychecklist.js`, with an edit summary that links to the commit.
 
 ## Contributing
 
