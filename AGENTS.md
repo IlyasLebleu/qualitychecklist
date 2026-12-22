@@ -4,28 +4,30 @@ This file is the shared instruction set for every AI coding agent working in thi
 
 ## What this project is
 
-A Wikipedia **user script** (`src/qualitychecklist.js`, with its data in `src/qualitychecklist-data.js`) that shows editors a checklist to go through before nominating an article as a Good Article (GA / BA) or Featured Article (FA / AdQ). It runs in the editor's browser, inside a Wikipedia page, with the editor's own logged-in session. There is no server and no build step: the files in `src/` are copied as they are to the wiki.
+A Wikipedia **user script** that shows editors a checklist to go through before nominating an article as a Good Article (GA / BA) or Featured Article (FA / AdQ). It runs in the editor's browser, inside a Wikipedia page, with the editor's own logged-in session. There is no server. The sources are ES modules in `src/`; Rollup bundles them into one install file, `dist/qualitychecklist.js`, which is what gets published on the wiki. `dist/` is generated and not committed: never edit it by hand.
 
 ## Commands
 
 ```sh
 npm install
-npm run lint                # ESLint, Wikimedia config; CI runs this
-npm test                    # checklist data and label selection, without a browser; CI runs this
+npm run build               # bundle src/ into dist/qualitychecklist.js
+npm run lint                # build, then ESLint on src/ and on the bundle; CI runs this
+npm test                    # data and logic tests, without a browser; CI runs this
 scripts/sync-skills.sh      # refresh the vendored skills (see "Skills" below)
 ```
 
-To test the panel itself, paste the script into the browser console on a real article. There is no automated browser test yet.
+To test the panel itself, build, then paste `dist/qualitychecklist.js` into the browser console on a real article. There is no automated browser test yet.
 
 ## Code rules
 
-- **ES5 only** in `src/`: no `let`/`const`, arrow functions, classes, template literals, `async`/`await`, `Object.assign`. MediaWiki serves user scripts untranspiled. ESLint (`wikimedia/client-es5`) enforces this.
-- Load MediaWiki modules with `mw.loader.using( [...] )` before using them. Use `mw.util`, `mw.storage`, `mw.Api`, `mw.msg`; do not rewrite what they already provide.
-- Two files, no more unless the team decides otherwise. `src/qualitychecklist-data.js` holds only data: `SITES` (supported wikis) and `CHECKLISTS` (criteria), exposed as `mw.libs.qualityChecklist`. `src/qualitychecklist.js` holds the code: messages, `CHECKS` (automatic checks), the logic and the display, styles included (`STYLES`). Users load the main file with `mw.loader.load`; it loads the data file from the same place when the panel opens, so the data file must keep its name.
-- Add a wiki, label or check by adding data to these parts, not by adding special cases to the logic. Code (functions) never goes in the data file.
-- Interface text goes through `mw.msg()`, with **both** `en` and `fr` messages. Criteria titles and texts are the exception: they live in `CHECKLISTS` as `{ en, fr }` objects, read with `tr()`.
+- **ES5 only in `src/`, apart from `import`/`export`**: no `let`/`const`, arrow functions, classes, template literals, `async`/`await`, `Object.assign`. Rollup does not transpile, and the bundle is served to browsers as is. ESLint (`wikimedia/client-es5`) enforces this on the sources, and again on the bundle (`.eslintrc.dist.json`). Node tooling (`tests/`, `rollup.config.mjs`) may use modern JavaScript.
+- Import files with their `.js` extension (`'./checklist.js'`): Node runs the modules directly in the tests.
+- Load MediaWiki modules with `mw.loader.using( [...] )` before using them. Use `mw.util`, `mw.storage`, `mw.Api`, `mw.msg`; do not rewrite what they already provide. `mw` and `$` are globals, not imports.
+- One concern per module; see the layout in the README. Data (`src/data/`) holds only data, never functions. `.css` and `.html` files are imported as strings by the build (`text()` in `rollup.config.mjs`).
+- Add a wiki, label, check or language by adding a file or an entry where the folder's `index.js` says, not by adding special cases to the logic.
+- Interface text goes through `mw.msg()`, with messages in every file of `src/i18n/`. Criteria titles and texts are the exception: they live in `src/data/checklists/` as `{ en, fr }` objects, read with `tr()`.
 - Criteria `id`s and check ids must stay stable: never rename or reuse one.
-- Run `npm test` after changing `CHECKLISTS`, `CHECKS` or the selection logic. Extend `tests/checklists.test.js` when you add a rule it should enforce. It reads the script's internals through the list of names exported on its injected `globalThis.__qc` line: add a name there if a test needs it.
+- Run `npm test` after changing data, checks or the selection logic. Extend `tests/checklists.test.mjs` when you add a rule it should enforce; it imports the modules directly, with stand-ins for the `mw` globals they use.
 
 ## Skills
 
@@ -75,6 +77,6 @@ Do not edit files under a vendored skill folder: `scripts/sync-skills.sh` overwr
 
 ## Git workflow
 
-- Branch from `main` (`feature/…` or `fix/…`), open a pull request, and wait for the Lint check to pass.
+- Branch from `main` (`feature/…` or `fix/…`), open a pull request, and wait for the Build check (lint, tests and build) to pass.
 - Commit messages in the imperative mood with a first line of 72 characters or fewer.
 - Do not push, merge or force-push unless the user asks.

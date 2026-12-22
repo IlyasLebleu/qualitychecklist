@@ -1,0 +1,69 @@
+<!-- Vue template of the panel. See ui/panel.js for its data and methods. -->
+<div>
+	<div class="qualitychecklist-head">
+		<h2>{{ $i18n( 'qualitychecklist-title' ).text() }}</h2>
+		<cdx-button
+			weight="quiet"
+			:aria-label="$i18n( 'qualitychecklist-close' ).text()"
+			@click="close"
+		>✕</cdx-button>
+	</div>
+
+	<p class="qualitychecklist-quality">
+		<strong>{{ $i18n( 'qualitychecklist-class' ).text() }}</strong>
+		<span v-if="quality"> {{ quality }}</span>
+		<span v-else-if="qualityFailed"> {{ $i18n( 'qualitychecklist-class-unavailable' ).text() }}</span>
+	</p>
+
+	<p v-if="!supported">{{ $i18n( 'qualitychecklist-wiki-unsupported' ).text() }}</p>
+	<template v-else>
+		<p v-if="badge">{{ $i18n( 'qualitychecklist-has-badge', badge ).text() }}</p>
+
+		<div class="qualitychecklist-switch">
+			<div>{{ $i18n( 'qualitychecklist-target' ).text() }}</div>
+			<cdx-toggle-button-group v-model="selected" :buttons="options"></cdx-toggle-button-group>
+		</div>
+
+		<p class="qualitychecklist-overall">
+			<span :class="dot( overall )"></span>
+			<strong>{{ $i18n( 'qualitychecklist-overall' ).text() }}</strong>
+		</p>
+
+		<template v-for="row in rows" :key="row.key">
+			<!-- A criterion with sub-criteria: a heading. -->
+			<h3 v-if="row.type === 'heading' && row.depth === 0">
+				<span :class="dot( row.status )"></span>
+				<span v-if="row.num" class="qualitychecklist-num">{{ row.num }}.</span>{{ row.title }}
+			</h3>
+			<h4 v-else-if="row.type === 'heading'">
+				<span :class="dot( row.status )"></span>
+				<span v-if="row.num" class="qualitychecklist-num">{{ row.num }}.</span>{{ row.title }}
+			</h4>
+
+			<!-- A criterion without sub-criteria: its summary and its checks. -->
+			<cdx-accordion v-else>
+				<template #title>
+					<span :class="dot( row.status )"></span>
+					<span v-if="row.num" class="qualitychecklist-num">{{ row.num }}</span>{{ row.title }}
+				</template>
+				<template #description>{{ summary( row ) }}</template>
+				<p>
+					{{ row.text }}
+					<a :href="row.url" target="_blank" rel="noopener">{{ $i18n( 'qualitychecklist-official' ).text() }}</a>
+				</p>
+				<p v-if="!row.checks.length">{{ $i18n( 'qualitychecklist-manual-why' ).text() }}</p>
+				<ul v-else class="qualitychecklist-checks">
+					<li v-for="c in row.checks" :key="c.id">
+						<span :class="dot( c.status )"></span><strong>{{ label( c.id ) }}</strong>
+						<div v-if="c.why">{{ c.why }}</div>
+						<ul v-if="c.passages.length" class="qualitychecklist-passages">
+							<li v-for="p in c.passages" :key="p.id">
+								<a href="#" @click.prevent="go( p.id )">{{ p.text }}</a>
+							</li>
+						</ul>
+					</li>
+				</ul>
+			</cdx-accordion>
+		</template>
+	</template>
+</div>

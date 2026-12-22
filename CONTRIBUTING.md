@@ -13,17 +13,17 @@ Thank you for helping! Contributions from both developers and experienced GA/FA 
 For people added to the repository: YOLO.
 For other contributors:
 1. Fork the repository, or create a branch if you have write access: `feature/<short-name>` or `fix/<short-name>`.
-2. Make your change in `src/`.
-3. Run `npm run lint`, then test on a real article (see README, *Testing a change*).
+2. Make your change in `src/` (never in `dist/`, which is generated).
+3. Run `npm run lint` and `npm test`, then test the built file on a real article (see README, *Testing a change*).
 4. Open a pull request against `main` and describe how you tested it.
 5. A maintainer reviews and merges the PR, then deploys it on-wiki.
 
 ## Code conventions
 
 - Follow the [Wikimedia JavaScript coding conventions](https://www.mediawiki.org/wiki/Manual:Coding_conventions/JavaScript). ESLint enforces them.
-- Keep the script **ES5-compatible**. MediaWiki does not transpile user scripts.
-- Write all user-facing text through `mw.msg()` and add it to **both** `en` and `fr` in the `messages` object.
-- Never rename the `id` of an existing checklist item: those ids are the storage keys, and renaming one erases users' saved progress.
+- Keep the sources **ES5-compatible**, apart from `import`/`export`: the build bundles them without transpiling, and MediaWiki serves the result as is.
+- Write all user-facing text through `mw.msg()` and add it to every language file in `src/i18n/`.
+- Never rename the `id` of an existing criterion or check: other parts of the code and the data refer to them.
 - Never make edits on a user's behalf without explicit confirmation.
 
 ## Commit messages
