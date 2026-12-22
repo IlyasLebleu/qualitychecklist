@@ -11,7 +11,7 @@
 (function () {
 	'use strict';
 
-	var styles = "/* Styles of the panel and of the highlighted passages in the article. */\n\n.qualitychecklist-panel {\n\tposition: fixed;\n\ttop: 4em;\n\tright: 1em;\n\tz-index: 1000;\n\tbox-sizing: border-box;\n\twidth: 28em;\n\tmax-height: 80vh;\n\toverflow-y: auto;\n\tpadding: 0.5em 1em 1em;\n\tbackground: var( --background-color-base, #fff );\n\tcolor: var( --color-base, #202122 );\n\tborder: 1px solid var( --border-color-base, #a2a9b1 );\n\tborder-radius: 2px;\n\tbox-shadow: 0 2px 6px rgba( 0, 0, 0, 0.2 );\n\tfont-size: 0.875rem;\n}\n\n.qualitychecklist-head {\n\tdisplay: flex;\n\talign-items: center;\n\tjustify-content: space-between;\n}\n\n.qualitychecklist-switch {\n\tmargin: 0.5em 0;\n}\n\n.qualitychecklist-num {\n\tmargin-right: 0.4em;\n\tfont-weight: bold;\n}\n\n.qualitychecklist-dot {\n\tdisplay: inline-block;\n\tbox-sizing: border-box;\n\twidth: 0.8em;\n\theight: 0.8em;\n\tmargin-right: 0.5em;\n\tborder-radius: 50%;\n\tbackground: var( --border-color-base, #a2a9b1 );\n}\n\n.qualitychecklist-dot--ok {\n\tbackground: var( --color-success, #177860 );\n}\n\n.qualitychecklist-dot--warn {\n\tbackground: var( --color-warning, #edab00 );\n}\n\n.qualitychecklist-dot--bad {\n\tbackground: var( --color-error, #d73333 );\n}\n\n.qualitychecklist-dot--pending {\n\tbackground: transparent;\n\tborder: 2px solid var( --border-color-base, #a2a9b1 );\n}\n\n.qualitychecklist-checks {\n\tmargin: 0.5em 0;\n\tlist-style: none;\n}\n\n.qualitychecklist-checks > li {\n\tmargin-bottom: 0.5em;\n}\n\n.qualitychecklist-passages {\n\tmargin: 0.5em 0 0 1em;\n}\n\n.qualitychecklist-highlight {\n\tbackground: var( --background-color-warning-subtle, #fef6e7 );\n\toutline: 2px solid var( --color-warning, #edab00 );\n}";
+	var styles = "/* Styles of the panel and of the highlighted passages in the article. */\n\n.qualitychecklist-panel {\n\tposition: fixed;\n\ttop: 4em;\n\tright: 1em;\n\tz-index: 1000;\n\tbox-sizing: border-box;\n\twidth: 28em;\n\tmax-height: 80vh;\n\toverflow-y: auto;\n\tpadding: 0.5em 1em 1em;\n\tbackground: var( --background-color-base, #fff );\n\tcolor: var( --color-base, #202122 );\n\tborder: 1px solid var( --border-color-base, #a2a9b1 );\n\tborder-radius: 2px;\n\tbox-shadow: 0 2px 6px rgba( 0, 0, 0, 0.2 );\n\tfont-size: 0.875rem;\n}\n\n.qualitychecklist-head {\n\tdisplay: flex;\n\talign-items: center;\n\tjustify-content: space-between;\n}\n\n.qualitychecklist-switch {\n\tmargin: 0.5em 0;\n}\n\n.qualitychecklist-num {\n\tmargin-right: 0.4em;\n\tfont-weight: bold;\n}\n\n.qualitychecklist-overall .cdx-info-chip {\n\tmargin-left: 0.5em;\n}\n\n/* Sub-criteria: one card each, stacked inside their criterion's accordion. */\n.qualitychecklist-card {\n\tmargin-bottom: 0.5em;\n}\n\n/* The card's supporting text holds blocks: the criterion, then the checks. */\n.qualitychecklist-criterion {\n\tdisplay: block;\n\tmargin-bottom: 0.5em;\n}\n\n.qualitychecklist-checks {\n\tmargin: 0;\n\tlist-style: none;\n}\n\n.qualitychecklist-checks > li {\n\tmargin: 0 0 0.5em;\n}\n\n.qualitychecklist-checks > li > .cdx-info-chip {\n\tmargin-right: 0.4em;\n}\n\n.qualitychecklist-passages {\n\tmargin: 0.5em 0 0 1em;\n}\n\n.qualitychecklist-highlight {\n\tbackground: var( --background-color-warning-subtle, #fef6e7 );\n\toutline: 2px solid var( --color-warning, #edab00 );\n}";
 
 	// Interface messages in English. Every key must exist in all languages (npm test checks it).
 
@@ -130,7 +130,7 @@
 		mw.messages.set( messages[ lang ] );
 	}
 
-	var template = "<div>\n\t<div class=\"qualitychecklist-head\">\n\t\t<h2>{{ $i18n( 'qualitychecklist-title' ).text() }}</h2>\n\t\t<cdx-button\n\t\t\tweight=\"quiet\"\n\t\t\t:aria-label=\"$i18n( 'qualitychecklist-close' ).text()\"\n\t\t\t@click=\"close\"\n\t\t>✕</cdx-button>\n\t</div>\n\n\t<p class=\"qualitychecklist-quality\">\n\t\t<strong>{{ $i18n( 'qualitychecklist-class' ).text() }}</strong>\n\t\t<span v-if=\"quality\"> {{ quality }}</span>\n\t\t<span v-else-if=\"qualityFailed\"> {{ $i18n( 'qualitychecklist-class-unavailable' ).text() }}</span>\n\t</p>\n\n\t<p v-if=\"!supported\">{{ $i18n( 'qualitychecklist-wiki-unsupported' ).text() }}</p>\n\t<template v-else>\n\t\t<p v-if=\"badge\">{{ $i18n( 'qualitychecklist-has-badge', badge ).text() }}</p>\n\n\t\t<div class=\"qualitychecklist-switch\">\n\t\t\t<div>{{ $i18n( 'qualitychecklist-target' ).text() }}</div>\n\t\t\t<cdx-toggle-button-group v-model=\"selected\" :buttons=\"options\"></cdx-toggle-button-group>\n\t\t</div>\n\n\t\t<p class=\"qualitychecklist-overall\">\n\t\t\t<span :class=\"dot( overall )\"></span>\n\t\t\t<strong>{{ $i18n( 'qualitychecklist-overall' ).text() }}</strong>\n\t\t</p>\n\n\t\t<template v-for=\"row in rows\" :key=\"row.key\">\n\t\t\t\n\t\t\t<h3 v-if=\"row.type === 'heading' && row.depth === 0\">\n\t\t\t\t<span :class=\"dot( row.status )\"></span>\n\t\t\t\t<span v-if=\"row.num\" class=\"qualitychecklist-num\">{{ row.num }}.</span>{{ row.title }}\n\t\t\t</h3>\n\t\t\t<h4 v-else-if=\"row.type === 'heading'\">\n\t\t\t\t<span :class=\"dot( row.status )\"></span>\n\t\t\t\t<span v-if=\"row.num\" class=\"qualitychecklist-num\">{{ row.num }}.</span>{{ row.title }}\n\t\t\t</h4>\n\n\t\t\t\n\t\t\t<cdx-accordion v-else>\n\t\t\t\t<template #title>\n\t\t\t\t\t<span :class=\"dot( row.status )\"></span>\n\t\t\t\t\t<span v-if=\"row.num\" class=\"qualitychecklist-num\">{{ row.num }}</span>{{ row.title }}\n\t\t\t\t</template>\n\t\t\t\t<template #description>{{ summary( row ) }}</template>\n\t\t\t\t<p>\n\t\t\t\t\t{{ row.text }}\n\t\t\t\t\t<a :href=\"row.url\" target=\"_blank\" rel=\"noopener\">{{ $i18n( 'qualitychecklist-official' ).text() }}</a>\n\t\t\t\t</p>\n\t\t\t\t<p v-if=\"!row.checks.length\">{{ $i18n( 'qualitychecklist-manual-why' ).text() }}</p>\n\t\t\t\t<ul v-else class=\"qualitychecklist-checks\">\n\t\t\t\t\t<li v-for=\"c in row.checks\" :key=\"c.id\">\n\t\t\t\t\t\t<span :class=\"dot( c.status )\"></span><strong>{{ label( c.id ) }}</strong>\n\t\t\t\t\t\t<div v-if=\"c.why\">{{ c.why }}</div>\n\t\t\t\t\t\t<ul v-if=\"c.passages.length\" class=\"qualitychecklist-passages\">\n\t\t\t\t\t\t\t<li v-for=\"p in c.passages\" :key=\"p.id\">\n\t\t\t\t\t\t\t\t<a href=\"#\" @click.prevent=\"go( p.id )\">{{ p.text }}</a>\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t</li>\n\t\t\t\t</ul>\n\t\t\t</cdx-accordion>\n\t\t</template>\n\t</template>\n</div>";
+	var template = "<div>\n\t<div class=\"qualitychecklist-head\">\n\t\t<h2>{{ $i18n( 'qualitychecklist-title' ).text() }}</h2>\n\t\t<cdx-button\n\t\t\tweight=\"quiet\"\n\t\t\t:aria-label=\"$i18n( 'qualitychecklist-close' ).text()\"\n\t\t\t@click=\"close\"\n\t\t>✕</cdx-button>\n\t</div>\n\n\t<p class=\"qualitychecklist-quality\">\n\t\t<strong>{{ $i18n( 'qualitychecklist-class' ).text() }}</strong>\n\t\t<span v-if=\"quality\"> {{ quality }}</span>\n\t\t<span v-else-if=\"qualityFailed\"> {{ $i18n( 'qualitychecklist-class-unavailable' ).text() }}</span>\n\t</p>\n\n\t<p v-if=\"!supported\">{{ $i18n( 'qualitychecklist-wiki-unsupported' ).text() }}</p>\n\t<template v-else>\n\t\t<p v-if=\"badge\">{{ $i18n( 'qualitychecklist-has-badge', badge ).text() }}</p>\n\n\t\t<div class=\"qualitychecklist-switch\">\n\t\t\t<div>{{ $i18n( 'qualitychecklist-target' ).text() }}</div>\n\t\t\t<cdx-toggle-button-group v-model=\"selected\" :buttons=\"options\"></cdx-toggle-button-group>\n\t\t</div>\n\n\t\t<p class=\"qualitychecklist-overall\">\n\t\t\t<strong>{{ $i18n( 'qualitychecklist-overall' ).text() }}</strong>\n\t\t\t<cdx-info-chip :status=\"chipStatus( overall )\">{{ chipText( overall, 0 ) }}</cdx-info-chip>\n\t\t</p>\n\n\t\t\n\t\t<cdx-accordion v-for=\"section in sections\" :key=\"section.key\">\n\t\t\t<template #title>\n\t\t\t\t<span v-if=\"section.num\" class=\"qualitychecklist-num\">{{ section.num }}.</span>{{ section.title }}\n\t\t\t</template>\n\t\t\t<template #description>\n\t\t\t\t<cdx-info-chip :status=\"chipStatus( section.status )\">{{ chipText( section.status, section.count ) }}</cdx-info-chip>\n\t\t\t</template>\n\n\t\t\t<template v-for=\"row in section.items\" :key=\"row.key\">\n\t\t\t\t\n\t\t\t\t<h4 v-if=\"row.type === 'heading'\">\n\t\t\t\t\t<span v-if=\"row.num\" class=\"qualitychecklist-num\">{{ row.num }}.</span>{{ row.title }}\n\t\t\t\t</h4>\n\n\t\t\t\t\n\t\t\t\t<cdx-card v-else class=\"qualitychecklist-card\">\n\t\t\t\t\t<template #title>\n\t\t\t\t\t\t<span v-if=\"row.num\" class=\"qualitychecklist-num\">{{ row.num }}</span>{{ row.title }}\n\t\t\t\t\t</template>\n\t\t\t\t\t<template #description>\n\t\t\t\t\t\t<cdx-info-chip :status=\"chipStatus( row.status )\">{{ chipText( row.status, row.count ) }}</cdx-info-chip>\n\t\t\t\t\t</template>\n\t\t\t\t\t<template #supporting-text>\n\t\t\t\t\t\t<span class=\"qualitychecklist-criterion\">\n\t\t\t\t\t\t\t{{ row.text }}\n\t\t\t\t\t\t\t<a :href=\"row.url\" target=\"_blank\" rel=\"noopener\">{{ $i18n( 'qualitychecklist-official' ).text() }}</a>\n\t\t\t\t\t\t</span>\n\t\t\t\t\t\t<span v-if=\"!row.checks.length\" class=\"qualitychecklist-criterion\">\n\t\t\t\t\t\t\t{{ $i18n( 'qualitychecklist-manual-why' ).text() }}\n\t\t\t\t\t\t</span>\n\t\t\t\t\t\t<ul v-else class=\"qualitychecklist-checks\">\n\t\t\t\t\t\t\t<li v-for=\"c in row.checks\" :key=\"c.id\">\n\t\t\t\t\t\t\t\t<cdx-info-chip :status=\"chipStatus( c.status )\">{{ chipText( c.status, c.passages.length ) }}</cdx-info-chip>\n\t\t\t\t\t\t\t\t<strong>{{ label( c.id ) }}</strong>\n\t\t\t\t\t\t\t\t<div v-if=\"c.why\">{{ c.why }}</div>\n\t\t\t\t\t\t\t\t<ul v-if=\"c.passages.length\" class=\"qualitychecklist-passages\">\n\t\t\t\t\t\t\t\t\t<li v-for=\"p in c.passages\" :key=\"p.id\">\n\t\t\t\t\t\t\t\t\t\t<a href=\"#\" @click.prevent=\"go( p.id )\">{{ p.text }}</a>\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t</ul>\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t</template>\n\t\t\t\t</cdx-card>\n\t\t\t</template>\n\t\t</cdx-accordion>\n\t</template>\n</div>";
 
 	// Passages of the article that a check points to. Each one keeps a reference
 	// to its element, so that clicking it in the panel scrolls to it and
@@ -1359,14 +1359,30 @@
 		return 'manual';
 	}
 
-	// Overall status of the rows: the worst status among criteria already
+	// Overall status of the sections: the worst status among criteria already
 	// checked automatically.
-	function overall( rows ) {
-		return worst( rows.filter( function ( r ) {
-			return r.type === 'item' && r.status !== 'pending' && r.status !== 'manual';
-		} ).map( function ( r ) {
-			return r.status;
-		} ) );
+	function overall( sections ) {
+		var statuses = [];
+		sections.forEach( function ( s ) {
+			s.items.forEach( function ( r ) {
+				if ( r.type === 'item' && r.status !== 'pending' && r.status !== 'manual' ) {
+					statuses.push( r.status );
+				}
+			} );
+		} );
+		return worst( statuses );
+	}
+
+	// Number of passages to fix found by the given checks, each check counted once.
+	function passageCount( checks ) {
+		var seen = {};
+		return checks.reduce( function ( n, c ) {
+			if ( seen[ c.id ] ) {
+				return n;
+			}
+			seen[ c.id ] = true;
+			return n + c.passages.length;
+		}, 0 );
 	}
 
 	function criterionUrl( list, anchor ) {
@@ -1410,6 +1426,7 @@
 				text: tr( node.text ),
 				url: criterionUrl( CHECKLISTS[ id ], anchor ),
 				checks: checks,
+				count: passageCount( checks ),
 				status: worst( checks.map( function ( c ) {
 					return c.status;
 				} ) )
@@ -1418,15 +1435,45 @@
 		return rows;
 	}
 
-	// Flattens checklist `id` into display rows: criteria with children become
-	// headings, the others become items carrying their check results.
-	function buildRows( id, results ) {
-		return addRows( id, CHECKLISTS[ id ].criteria, results, 0, '', [] );
+	/*
+	 * Turns checklist `id` into what the panel shows: one section per top-level
+	 * criterion, holding its sub-criteria as rows. A row is either an item (a
+	 * criterion without children, with its check results) or, below the first
+	 * level, a heading. A top-level criterion without children is its own single
+	 * item.
+	 */
+	function buildSections( id, results ) {
+		return CHECKLISTS[ id ].criteria.map( function ( node ) {
+			var items = addRows( id, node.children || [ node ], results, 0, node.anchor || '', [] );
+			var leaves = items.filter( function ( r ) {
+				return r.type === 'item';
+			} );
+			return {
+				key: id + ':' + node.id,
+				num: node.num || '',
+				title: tr( node.title ),
+				items: items,
+				count: passageCount( [].concat.apply( [], leaves.map( function ( r ) {
+					return r.checks;
+				} ) ) ),
+				status: worst( leaves.map( function ( r ) {
+					return r.status;
+				} ) )
+			};
+		} );
 	}
 
 	// The checklist panel: a Vue app using Codex components, mounted when the
 	// editor clicks the Tools menu link.
 
+
+	// How our statuses map to Codex InfoChip statuses. Not yet known ('pending')
+	// and to judge by hand ('manual') are neutral notices.
+	var CHIP_STATUS = {
+		ok: 'success',
+		warn: 'warning',
+		bad: 'error'
+	};
 
 	function mount( Vue, Codex ) {
 		var site = siteFor( mw.config.get( 'wgWikiID' ) );
@@ -1451,11 +1498,11 @@
 				};
 			},
 			computed: {
-				rows: function () {
-					return this.selected ? buildRows( this.selected, this.results ) : [];
+				sections: function () {
+					return this.selected ? buildSections( this.selected, this.results ) : [];
 				},
 				overall: function () {
-					return overall( this.rows );
+					return overall( this.sections );
 				}
 			},
 			created: function () {
@@ -1479,14 +1526,9 @@
 					$mount.remove();
 				},
 				go: highlight,
-				dot: function ( s ) {
-					// The following classes are used here:
-					// * qualitychecklist-dot--ok
-					// * qualitychecklist-dot--warn
-					// * qualitychecklist-dot--bad
-					// * qualitychecklist-dot--pending
-					// * qualitychecklist-dot--manual
-					return 'qualitychecklist-dot qualitychecklist-dot--' + s;
+				// Codex InfoChip status for one of our statuses.
+				chipStatus: function ( s ) {
+					return CHIP_STATUS[ s ] || 'notice';
 				},
 				label: function ( id ) {
 					// Messages that can be used here:
@@ -1504,10 +1546,9 @@
 					// * qualitychecklist-refquality-label
 					return mw.msg( 'qualitychecklist-' + id + '-label' );
 				},
-				summary: function ( row ) {
-					var count = row.checks.reduce( function ( n, c ) {
-						return n + c.passages.length;
-					}, 0 );
+				// Text of a status chip: the number of passages to fix if any,
+				// otherwise the status in words.
+				chipText: function ( s, count ) {
 					if ( count ) {
 						return mw.msg( 'qualitychecklist-problems', count );
 					}
@@ -1520,13 +1561,15 @@
 						ok: 'qualitychecklist-fine',
 						manual: 'qualitychecklist-manual',
 						pending: 'qualitychecklist-pending'
-					}[ row.status ] || 'qualitychecklist-attention' );
+					}[ s ] || 'qualitychecklist-attention' );
 				}
 			}
 		} );
 		app.component( 'cdx-button', Codex.CdxButton );
 		app.component( 'cdx-accordion', Codex.CdxAccordion );
 		app.component( 'cdx-toggle-button-group', Codex.CdxToggleButtonGroup );
+		app.component( 'cdx-card', Codex.CdxCard );
+		app.component( 'cdx-info-chip', Codex.CdxInfoChip );
 		app.mount( $mount[ 0 ] );
 	}
 

@@ -19,7 +19,7 @@ const { default: SITES } = await import( '../src/data/sites.js' );
 const { default: CHECKLISTS } = await import( '../src/data/checklists/index.js' );
 const { default: CHECKS } = await import( '../src/checks/index.js' );
 const { messages } = await import( '../src/i18n.js' );
-const { siteChecklists, defaultChecklist, collectChecks, buildRows } = await import( '../src/checklist.js' );
+const { siteChecklists, defaultChecklist, collectChecks, buildSections, overall } = await import( '../src/checklist.js' );
 
 const languages = Object.keys( messages );
 let failures = 0;
@@ -90,21 +90,40 @@ for ( const [ wiki, cats, want ] of cases ) {
 	ok( got === want, `${ wiki } with categories ${ JSON.stringify( cats ) } opens on ${ got }, expected ${ want }` );
 }
 
-// Every checklist turns into rows; --verbose prints them. Skipped if the data
-// is already broken, since rows cannot be built from it.
+// Every checklist turns into sections (accordions) of items (cards);
+// --verbose prints them. Skipped if the data is already broken.
 const results = {};
 Object.keys( CHECKS ).forEach( ( c ) => {
 	results[ c ] = { status: 'ok', why: '', passages: [] };
 } );
 for ( const id of failures ? [] : Object.keys( CHECKLISTS ) ) {
-	const rows = buildRows( id, results );
-	ok( rows.length > 0, `${ id }: no rows` );
+	const sections = buildSections( id, results );
+	ok( sections.length === CHECKLISTS[ id ].criteria.length, `${ id }: one section per top-level criterion` );
+	sections.forEach( ( s ) => ok( s.items.some( ( r ) => r.type === 'item' ), `${ id } ${ s.key }: no card` ) );
 	if ( process.argv.includes( '--verbose' ) ) {
-		console.log( `\n== ${ id } (${ rows.length } rows)` );
-		rows.forEach( ( r ) => console.log( '  '.repeat( r.depth ) + ( r.type === 'heading' ? '# ' : '- ' ) +
-			( r.num ? r.num + ' ' : '' ) + r.title + ` [${ r.status }]` + ( r.url ? ' ' + r.url : '' ) +
-			( r.checks ? ' {' + r.checks.map( ( c ) => c.id ).join( ',' ) + '}' : '' ) ) );
+		console.log( `\n== ${ id } (${ sections.length } sections)` );
+		sections.forEach( ( s ) => {
+			console.log( `# ${ s.num ? s.num + ' ' : '' }${ s.title } [${ s.status }]` );
+			s.items.forEach( ( r ) => console.log( '  '.repeat( r.depth + 1 ) + ( r.type === 'heading' ? '# ' : '- ' ) +
+				( r.num ? r.num + ' ' : '' ) + r.title + ` [${ r.status }]` + ( r.url ? ' ' + r.url : '' ) +
+				( r.checks ? ' {' + r.checks.map( ( c ) => c.id ).join( ',' ) + '}' : '' ) ) );
+		} );
 	}
+}
+
+// Statuses and passage counts combine upwards: GA criterion 2 holds 2a and 2b.
+if ( !failures ) {
+	const mixed = Object.assign( {}, results, {
+		uncited: { status: 'bad', why: '', passages: [ { id: 0 }, { id: 1 } ] },
+		refquality: { status: 'warn', why: '', passages: [ { id: 2 } ] }
+	} );
+	const sections = buildSections( 'enwiki-ga', mixed );
+	const two = sections.find( ( s ) => s.key === 'enwiki-ga:2' );
+	ok( two.status === 'bad' && two.count === 3, `GA 2: status ${ two.status }, count ${ two.count }; expected bad, 3` );
+	const neutral = sections.find( ( s ) => s.key === 'enwiki-ga:4' );
+	ok( neutral.items.length === 1 && neutral.items[ 0 ].num === '4' && neutral.status === 'manual',
+		'GA 4, without sub-criteria, is a section holding its own card, to judge by hand' );
+	ok( overall( sections ) === 'bad', 'overall status is the worst checked status' );
 }
 
 console.log( failures ? `\n${ failures } FAILURES` : 'ALL CHECKS PASSED' );

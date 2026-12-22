@@ -99,14 +99,30 @@ export function worst( statuses ) {
 	return 'manual';
 }
 
-// Overall status of the rows: the worst status among criteria already
+// Overall status of the sections: the worst status among criteria already
 // checked automatically.
-export function overall( rows ) {
-	return worst( rows.filter( function ( r ) {
-		return r.type === 'item' && r.status !== 'pending' && r.status !== 'manual';
-	} ).map( function ( r ) {
-		return r.status;
-	} ) );
+export function overall( sections ) {
+	var statuses = [];
+	sections.forEach( function ( s ) {
+		s.items.forEach( function ( r ) {
+			if ( r.type === 'item' && r.status !== 'pending' && r.status !== 'manual' ) {
+				statuses.push( r.status );
+			}
+		} );
+	} );
+	return worst( statuses );
+}
+
+// Number of passages to fix found by the given checks, each check counted once.
+function passageCount( checks ) {
+	var seen = {};
+	return checks.reduce( function ( n, c ) {
+		if ( seen[ c.id ] ) {
+			return n;
+		}
+		seen[ c.id ] = true;
+		return n + c.passages.length;
+	}, 0 );
 }
 
 function criterionUrl( list, anchor ) {
@@ -150,6 +166,7 @@ function addRows( id, nodes, results, depth, parentAnchor, rows ) {
 			text: tr( node.text ),
 			url: criterionUrl( CHECKLISTS[ id ], anchor ),
 			checks: checks,
+			count: passageCount( checks ),
 			status: worst( checks.map( function ( c ) {
 				return c.status;
 			} ) )
@@ -158,8 +175,30 @@ function addRows( id, nodes, results, depth, parentAnchor, rows ) {
 	return rows;
 }
 
-// Flattens checklist `id` into display rows: criteria with children become
-// headings, the others become items carrying their check results.
-export function buildRows( id, results ) {
-	return addRows( id, CHECKLISTS[ id ].criteria, results, 0, '', [] );
+/*
+ * Turns checklist `id` into what the panel shows: one section per top-level
+ * criterion, holding its sub-criteria as rows. A row is either an item (a
+ * criterion without children, with its check results) or, below the first
+ * level, a heading. A top-level criterion without children is its own single
+ * item.
+ */
+export function buildSections( id, results ) {
+	return CHECKLISTS[ id ].criteria.map( function ( node ) {
+		var items = addRows( id, node.children || [ node ], results, 0, node.anchor || '', [] );
+		var leaves = items.filter( function ( r ) {
+			return r.type === 'item';
+		} );
+		return {
+			key: id + ':' + node.id,
+			num: node.num || '',
+			title: tr( node.title ),
+			items: items,
+			count: passageCount( [].concat.apply( [], leaves.map( function ( r ) {
+				return r.checks;
+			} ) ) ),
+			status: worst( leaves.map( function ( r ) {
+				return r.status;
+			} ) )
+		};
+	} );
 }

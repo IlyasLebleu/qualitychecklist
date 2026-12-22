@@ -25,45 +25,57 @@
 		</div>
 
 		<p class="qualitychecklist-overall">
-			<span :class="dot( overall )"></span>
 			<strong>{{ $i18n( 'qualitychecklist-overall' ).text() }}</strong>
+			<cdx-info-chip :status="chipStatus( overall )">{{ chipText( overall, 0 ) }}</cdx-info-chip>
 		</p>
 
-		<template v-for="row in rows" :key="row.key">
-			<!-- A criterion with sub-criteria: a heading. -->
-			<h3 v-if="row.type === 'heading' && row.depth === 0">
-				<span :class="dot( row.status )"></span>
-				<span v-if="row.num" class="qualitychecklist-num">{{ row.num }}.</span>{{ row.title }}
-			</h3>
-			<h4 v-else-if="row.type === 'heading'">
-				<span :class="dot( row.status )"></span>
-				<span v-if="row.num" class="qualitychecklist-num">{{ row.num }}.</span>{{ row.title }}
-			</h4>
+		<!-- A top-level criterion: an accordion holding its sub-criteria. -->
+		<cdx-accordion v-for="section in sections" :key="section.key">
+			<template #title>
+				<span v-if="section.num" class="qualitychecklist-num">{{ section.num }}.</span>{{ section.title }}
+			</template>
+			<template #description>
+				<cdx-info-chip :status="chipStatus( section.status )">{{ chipText( section.status, section.count ) }}</cdx-info-chip>
+			</template>
 
-			<!-- A criterion without sub-criteria: its summary and its checks. -->
-			<cdx-accordion v-else>
-				<template #title>
-					<span :class="dot( row.status )"></span>
-					<span v-if="row.num" class="qualitychecklist-num">{{ row.num }}</span>{{ row.title }}
-				</template>
-				<template #description>{{ summary( row ) }}</template>
-				<p>
-					{{ row.text }}
-					<a :href="row.url" target="_blank" rel="noopener">{{ $i18n( 'qualitychecklist-official' ).text() }}</a>
-				</p>
-				<p v-if="!row.checks.length">{{ $i18n( 'qualitychecklist-manual-why' ).text() }}</p>
-				<ul v-else class="qualitychecklist-checks">
-					<li v-for="c in row.checks" :key="c.id">
-						<span :class="dot( c.status )"></span><strong>{{ label( c.id ) }}</strong>
-						<div v-if="c.why">{{ c.why }}</div>
-						<ul v-if="c.passages.length" class="qualitychecklist-passages">
-							<li v-for="p in c.passages" :key="p.id">
-								<a href="#" @click.prevent="go( p.id )">{{ p.text }}</a>
+			<template v-for="row in section.items" :key="row.key">
+				<!-- A deeper level of sub-criteria, if a checklist has one. -->
+				<h4 v-if="row.type === 'heading'">
+					<span v-if="row.num" class="qualitychecklist-num">{{ row.num }}.</span>{{ row.title }}
+				</h4>
+
+				<!-- A sub-criterion: a card with its name, status and full text,
+					followed by the results of its automatic checks. -->
+				<cdx-card v-else class="qualitychecklist-card">
+					<template #title>
+						<span v-if="row.num" class="qualitychecklist-num">{{ row.num }}</span>{{ row.title }}
+					</template>
+					<template #description>
+						<cdx-info-chip :status="chipStatus( row.status )">{{ chipText( row.status, row.count ) }}</cdx-info-chip>
+					</template>
+					<template #supporting-text>
+						<span class="qualitychecklist-criterion">
+							{{ row.text }}
+							<a :href="row.url" target="_blank" rel="noopener">{{ $i18n( 'qualitychecklist-official' ).text() }}</a>
+						</span>
+						<span v-if="!row.checks.length" class="qualitychecklist-criterion">
+							{{ $i18n( 'qualitychecklist-manual-why' ).text() }}
+						</span>
+						<ul v-else class="qualitychecklist-checks">
+							<li v-for="c in row.checks" :key="c.id">
+								<cdx-info-chip :status="chipStatus( c.status )">{{ chipText( c.status, c.passages.length ) }}</cdx-info-chip>
+								<strong>{{ label( c.id ) }}</strong>
+								<div v-if="c.why">{{ c.why }}</div>
+								<ul v-if="c.passages.length" class="qualitychecklist-passages">
+									<li v-for="p in c.passages" :key="p.id">
+										<a href="#" @click.prevent="go( p.id )">{{ p.text }}</a>
+									</li>
+								</ul>
 							</li>
 						</ul>
-					</li>
-				</ul>
-			</cdx-accordion>
-		</template>
+					</template>
+				</cdx-card>
+			</template>
+		</cdx-accordion>
 	</template>
 </div>

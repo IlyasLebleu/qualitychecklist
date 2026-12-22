@@ -8,8 +8,16 @@ import { highlight, clearHighlight } from '../passages.js';
 import { fetchQuality } from '../liftwing.js';
 import {
 	siteFor, checklist, siteChecklists, currentBadge, defaultChecklist,
-	collectChecks, runChecks, buildRows, overall
+	collectChecks, runChecks, buildSections, overall
 } from '../checklist.js';
+
+// How our statuses map to Codex InfoChip statuses. Not yet known ('pending')
+// and to judge by hand ('manual') are neutral notices.
+var CHIP_STATUS = {
+	ok: 'success',
+	warn: 'warning',
+	bad: 'error'
+};
 
 export function mount( Vue, Codex ) {
 	var site = siteFor( mw.config.get( 'wgWikiID' ) );
@@ -34,11 +42,11 @@ export function mount( Vue, Codex ) {
 			};
 		},
 		computed: {
-			rows: function () {
-				return this.selected ? buildRows( this.selected, this.results ) : [];
+			sections: function () {
+				return this.selected ? buildSections( this.selected, this.results ) : [];
 			},
 			overall: function () {
-				return overall( this.rows );
+				return overall( this.sections );
 			}
 		},
 		created: function () {
@@ -62,14 +70,9 @@ export function mount( Vue, Codex ) {
 				$mount.remove();
 			},
 			go: highlight,
-			dot: function ( s ) {
-				// The following classes are used here:
-				// * qualitychecklist-dot--ok
-				// * qualitychecklist-dot--warn
-				// * qualitychecklist-dot--bad
-				// * qualitychecklist-dot--pending
-				// * qualitychecklist-dot--manual
-				return 'qualitychecklist-dot qualitychecklist-dot--' + s;
+			// Codex InfoChip status for one of our statuses.
+			chipStatus: function ( s ) {
+				return CHIP_STATUS[ s ] || 'notice';
 			},
 			label: function ( id ) {
 				// Messages that can be used here:
@@ -87,10 +90,9 @@ export function mount( Vue, Codex ) {
 				// * qualitychecklist-refquality-label
 				return mw.msg( 'qualitychecklist-' + id + '-label' );
 			},
-			summary: function ( row ) {
-				var count = row.checks.reduce( function ( n, c ) {
-					return n + c.passages.length;
-				}, 0 );
+			// Text of a status chip: the number of passages to fix if any,
+			// otherwise the status in words.
+			chipText: function ( s, count ) {
 				if ( count ) {
 					return mw.msg( 'qualitychecklist-problems', count );
 				}
@@ -103,12 +105,14 @@ export function mount( Vue, Codex ) {
 					ok: 'qualitychecklist-fine',
 					manual: 'qualitychecklist-manual',
 					pending: 'qualitychecklist-pending'
-				}[ row.status ] || 'qualitychecklist-attention' );
+				}[ s ] || 'qualitychecklist-attention' );
 			}
 		}
 	} );
 	app.component( 'cdx-button', Codex.CdxButton );
 	app.component( 'cdx-accordion', Codex.CdxAccordion );
 	app.component( 'cdx-toggle-button-group', Codex.CdxToggleButtonGroup );
+	app.component( 'cdx-card', Codex.CdxCard );
+	app.component( 'cdx-info-chip', Codex.CdxInfoChip );
 	app.mount( $mount[ 0 ] );
 }

@@ -33,40 +33,32 @@
 	font-weight: bold;
 }
 
-.qualitychecklist-dot {
-	display: inline-block;
-	box-sizing: border-box;
-	width: 0.8em;
-	height: 0.8em;
-	margin-right: 0.5em;
-	border-radius: 50%;
-	background: var( --border-color-base, #a2a9b1 );
+.qualitychecklist-overall .cdx-info-chip {
+	margin-left: 0.5em;
 }
 
-.qualitychecklist-dot--ok {
-	background: var( --color-success, #177860 );
+/* Sub-criteria: one card each, stacked inside their criterion's accordion. */
+.qualitychecklist-card {
+	margin-bottom: 0.5em;
 }
 
-.qualitychecklist-dot--warn {
-	background: var( --color-warning, #edab00 );
-}
-
-.qualitychecklist-dot--bad {
-	background: var( --color-error, #d73333 );
-}
-
-.qualitychecklist-dot--pending {
-	background: transparent;
-	border: 2px solid var( --border-color-base, #a2a9b1 );
+/* The card's supporting text holds blocks: the criterion, then the checks. */
+.qualitychecklist-criterion {
+	display: block;
+	margin-bottom: 0.5em;
 }
 
 .qualitychecklist-checks {
-	margin: 0.5em 0;
+	margin: 0;
 	list-style: none;
 }
 
 .qualitychecklist-checks > li {
-	margin-bottom: 0.5em;
+	margin: 0 0 0.5em;
+}
+
+.qualitychecklist-checks > li > .cdx-info-chip {
+	margin-right: 0.4em;
 }
 
 .qualitychecklist-passages {
