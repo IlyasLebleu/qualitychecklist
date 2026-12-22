@@ -4,7 +4,7 @@ This file is the shared instruction set for every AI coding agent working in thi
 
 ## What this project is
 
-A Wikipedia **user script** (`src/qualitychecklist.js`) that shows editors a checklist to go through before nominating an article as a Good Article (GA / BA) or Featured Article (FA / AdQ). It runs in the editor's browser, inside a Wikipedia page, with the editor's own logged-in session. There is no server and no build step: the files in `src/` are copied as they are to the wiki.
+A Wikipedia **user script** (`src/qualitychecklist.js`, with its data in `src/qualitychecklist-data.js`) that shows editors a checklist to go through before nominating an article as a Good Article (GA / BA) or Featured Article (FA / AdQ). It runs in the editor's browser, inside a Wikipedia page, with the editor's own logged-in session. There is no server and no build step: the files in `src/` are copied as they are to the wiki.
 
 ## Commands
 
@@ -21,8 +21,8 @@ To test the panel itself, paste the script into the browser console on a real ar
 
 - **ES5 only** in `src/`: no `let`/`const`, arrow functions, classes, template literals, `async`/`await`, `Object.assign`. MediaWiki serves user scripts untranspiled. ESLint (`wikimedia/client-es5`) enforces this.
 - Load MediaWiki modules with `mw.loader.using( [...] )` before using them. Use `mw.util`, `mw.storage`, `mw.Api`, `mw.msg`; do not rewrite what they already provide.
-- Keep the whole tool in one JS file, styles included (`STYLES`), unless the team decides otherwise. Users load it with `mw.loader.load`.
-- The file has separate parts, each documented at its top: `SITES` (supported wikis), `CHECKLISTS` (criteria as data), messages, `CHECKS` (automatic checks), then the logic and display. Add a wiki, label or check by adding data to these parts, not by adding special cases to the logic.
+- Two files, no more unless the team decides otherwise. `src/qualitychecklist-data.js` holds only data: `SITES` (supported wikis) and `CHECKLISTS` (criteria), exposed as `mw.libs.qualityChecklist`. `src/qualitychecklist.js` holds the code: messages, `CHECKS` (automatic checks), the logic and the display, styles included (`STYLES`). Users load the main file with `mw.loader.load`; it loads the data file from the same place when the panel opens, so the data file must keep its name.
+- Add a wiki, label or check by adding data to these parts, not by adding special cases to the logic. Code (functions) never goes in the data file.
 - Interface text goes through `mw.msg()`, with **both** `en` and `fr` messages. Criteria titles and texts are the exception: they live in `CHECKLISTS` as `{ en, fr }` objects, read with `tr()`.
 - Criteria `id`s and check ids must stay stable: never rename or reuse one.
 - Run `npm test` after changing `CHECKLISTS`, `CHECKS` or the selection logic. Extend `tests/checklists.test.js` when you add a rule it should enforce. It reads the script's internals through the list of names exported on its injected `globalThis.__qc` line: add a name there if a test needs it.

@@ -2,15 +2,23 @@
 // Run: npm test   (add --verbose to print every checklist as the panel shows it)
 /* eslint-disable */
 const fs = require('fs');
-let src = fs.readFileSync(require("path").join(__dirname, "../src/qualitychecklist.js"), "utf8");
-src = src.replace(/\}\(\) \);\s*$/, 'globalThis.__qc = { SITES, CHECKLISTS, CHECKS, siteChecklists, defaultChecklist, currentBadge, buildRows, collectChecks, worst, messages };\n}() );');
+const path = require('path');
+const read = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
+// Expose the script's internals to the test, with a way to give it the data as mount() does.
+const src = read('qualitychecklist.js').replace(/\}\(\) \);\s*$/,
+  'globalThis.__qc = { CHECKS, siteChecklists, defaultChecklist, currentBadge, buildRows, collectChecks, worst, messages,\n' +
+  '  setData: function ( d ) { SITES = d.sites; CHECKLISTS = d.checklists; } };\n}() );');
 let cats = [];
 const cfg = { wgUserLanguage: 'en', wgCategories: [], wgNamespaceNumber: -1 };
 globalThis.mw = { config: { get: k => k === 'wgCategories' ? cats : cfg[k] },
   util: { wikiUrlencode: t => encodeURIComponent(t.replace(/ /g, '_')).replace(/%3A/g, ':'), escapeIdForLink: a => a.replace(/ /g, '_') },
-  msg: k => k, loader: { using: () => ({ then() {} }) } };
+  msg: k => k, loader: { using: () => ({ then() {} }) }, libs: {} };
 globalThis.$ = () => {};
+globalThis.document = {};
+eval(read('qualitychecklist-data.js'));
 eval(src);
+globalThis.__qc.setData(mw.libs.qualityChecklist);
+Object.assign(globalThis.__qc, { SITES: mw.libs.qualityChecklist.sites, CHECKLISTS: mw.libs.qualityChecklist.checklists });
 const q = globalThis.__qc; let fail = 0;
 const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
 // every referenced check exists, ids unique, checks only on leaves, texts in en+fr

@@ -24,12 +24,14 @@ The script contacts only Wikimedia servers: the API of the wiki you are on (page
 
 ## Installation (on-wiki)
 
-1. Publish `src/qualitychecklist.js` on your user subpage (see *Deployment* below), or use an existing copy.
+1. Publish `src/qualitychecklist.js` and `src/qualitychecklist-data.js` as two subpages of your user page, side by side (see *Deployment* below), or use an existing copy.
 2. Add the following line to your [common.js](https://en.wikipedia.org/wiki/Special:MyPage/common.js) (or `Spécial:MaPage/common.js` on fr.wikipedia):
 
    ```js
    mw.loader.load( '//en.wikipedia.org/w/index.php?title=User:<USERNAME>/qualitychecklist.js&action=raw&ctype=text/javascript' );
    ```
+
+   Load only the main script: it loads `qualitychecklist-data.js` itself, from the same place, when you open the panel.
 
 3. Bypass your browser cache, then open any article.
 
@@ -37,7 +39,8 @@ The script contacts only Wikimedia servers: the API of the wiki you are on (page
 
 ```
 src/
-  qualitychecklist.js    the user script, styles included
+  qualitychecklist.js       the user script: checks, display and styles
+  qualitychecklist-data.js  the supported wikis and the criteria of each label
 tests/                   tests of the checklist data, run with npm test
 .claude/skills/          reference skills for AI coding agents (see below)
 scripts/                 sync-skills.sh and the list of skills it copies
@@ -61,7 +64,7 @@ npm test            # checks the checklist data and which label the panel opens 
 
 ### Adding a label, a wiki or a check
 
-`src/qualitychecklist.js` is organised in parts, each documented at its top:
+Labels and wikis are data in `src/qualitychecklist-data.js`; checks are code in `src/qualitychecklist.js`. Each part is documented at its top:
 
 - **A new label** (for example A-class on English Wikipedia): add an entry to `CHECKLISTS` with its `rank` (A-class would sit between Good and Featured article), its badge category and its criteria, then list it in the wiki's entry in `SITES`.
 - **A new wiki**: add an entry to `SITES` (its checklists and the local names of sections and maintenance tags), and its checklists to `CHECKLISTS`.
@@ -71,13 +74,13 @@ Then run `npm test`: it fails if a criterion names a check that does not exist, 
 
 ### Testing a change without publishing
 
-Open any Wikipedia article, open the browser dev tools console, and paste the contents of `src/qualitychecklist.js`.
+Open any Wikipedia article, open the browser dev tools console, and paste the contents of `src/qualitychecklist-data.js`, then those of `src/qualitychecklist.js`.
 
 You can also load your local copy from a branch on GitHub through a CDN that serves raw files with the correct MIME type. Do this only for testing, and only on your own account.
 
 ### Deployment
 
-The on-wiki copy is the published version. After a change is merged into `main`, a maintainer copies `src/qualitychecklist.js` to `User:<USERNAME>/qualitychecklist.js`, with an edit summary that links to the commit.
+The on-wiki copy is the published version. After a change is merged into `main`, a maintainer copies `src/qualitychecklist.js` and `src/qualitychecklist-data.js` to `User:<USERNAME>/qualitychecklist.js` and `User:<USERNAME>/qualitychecklist-data.js`, with an edit summary that links to the commit. Publish both when either changes; the data file must keep that name, next to the script.
 
 ## Contributing
 
