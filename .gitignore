@@ -6,4 +6,3 @@ Thumbs.db
 .idea/
 *.swp
 .env
-dist/
