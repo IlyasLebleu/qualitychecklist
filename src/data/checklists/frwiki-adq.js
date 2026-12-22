@@ -3,7 +3,8 @@
 
 export default {
 	rank: 2,
-	name: { en: 'Article de qualité (AdQ)', fr: 'Article de qualité' },
+	abbr: { en: 'AdQ', fr: 'AdQ' },
+	tab: { en: 'AdQ criteria', fr: 'Critères d’AdQ' },
 	badge: { categories: [ 'Article de qualité' ] },
 	page: { host: 'fr.wikipedia.org', title: 'Wikipédia:Articles de qualité' },
 	criteria: [

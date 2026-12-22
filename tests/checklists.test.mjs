@@ -42,7 +42,8 @@ for ( const id of Object.keys( CHECKLISTS ) ) {
 // Criteria: unique ids, checks only on leaves and known, texts in every language.
 for ( const [ id, list ] of Object.entries( CHECKLISTS ) ) {
 	ok( typeof list.rank === 'number', `${ id }: rank` );
-	ok( translated( list.name ), `${ id }: name missing in a language` );
+	ok( translated( list.abbr ), `${ id }: abbr missing in a language` );
+	ok( translated( list.tab ), `${ id }: tab missing in a language` );
 	ok( list.badge && Array.isArray( list.badge.categories ), `${ id }: badge.categories` );
 	ok( list.page && list.page.host && list.page.title, `${ id }: page` );
 	const seen = new Set();

@@ -3,7 +3,8 @@
 
 export default {
 	rank: 1,
-	name: { en: 'Bon article (BA)', fr: 'Bon article' },
+	abbr: { en: 'BA', fr: 'BA' },
+	tab: { en: 'BA criteria', fr: 'Critères de BA' },
 	badge: { categories: [ 'Bon article' ] },
 	page: { host: 'fr.wikipedia.org', title: 'Wikipédia:Bons articles' },
 	criteria: [

@@ -31,22 +31,27 @@ export function mount( Vue, Codex ) {
 		data: function () {
 			return {
 				supported: !!site,
+				// The active tab: the label to aim for next.
 				selected: site ? defaultChecklist( ids ) : '',
-				options: ids.map( function ( id ) {
-					return { value: id, label: tr( checklist( id ).name ) };
-				} ),
-				badge: held ? tr( checklist( held ).name ) : '',
+				currentLabel: held ? tr( checklist( held ).abbr ) : '',
 				results: {},
 				quality: '',
 				qualityFailed: false
 			};
 		},
 		computed: {
-			sections: function () {
-				return this.selected ? buildSections( this.selected, this.results ) : [];
-			},
-			overall: function () {
-				return overall( this.sections );
+			// One tab per label of the wiki, from the easiest to the hardest.
+			tabs: function () {
+				var results = this.results;
+				return ids.map( function ( id ) {
+					var sections = buildSections( id, results );
+					return {
+						id: id,
+						label: tr( checklist( id ).tab ),
+						sections: sections,
+						overall: overall( sections )
+					};
+				} );
 			}
 		},
 		created: function () {
@@ -111,7 +116,8 @@ export function mount( Vue, Codex ) {
 	} );
 	app.component( 'cdx-button', Codex.CdxButton );
 	app.component( 'cdx-accordion', Codex.CdxAccordion );
-	app.component( 'cdx-toggle-button-group', Codex.CdxToggleButtonGroup );
+	app.component( 'cdx-tabs', Codex.CdxTabs );
+	app.component( 'cdx-tab', Codex.CdxTab );
 	app.component( 'cdx-card', Codex.CdxCard );
 	app.component( 'cdx-info-chip', Codex.CdxInfoChip );
 	app.mount( $mount[ 0 ] );

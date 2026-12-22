@@ -3,7 +3,8 @@
 
 export default {
 	rank: 1,
-	name: { en: 'Good article', fr: 'Good article (GA)' },
+	abbr: { en: 'GA', fr: 'GA' },
+	tab: { en: 'GA criteria', fr: 'Critères de GA' },
 	badge: { categories: [ 'Good articles' ] },
 	page: { host: 'en.wikipedia.org', title: 'Wikipedia:Good article criteria' },
 	criteria: [

@@ -14,7 +14,7 @@ On any article, it adds a **"GA/FA checklist"** link to the *Tools* menu. The li
 | French Wikipedia | Bon article, Article de qualité | [WP:BA](https://fr.wikipedia.org/wiki/Wikip%C3%A9dia:Bons_articles), [WP:AdQ](https://fr.wikipedia.org/wiki/Wikip%C3%A9dia:Articles_de_qualit%C3%A9) |
 | test.wikipedia.org | as English Wikipedia | |
 
-The panel opens on the Good Article (Bon article) criteria for an article without a label, and on the Featured Article (Article de qualité) criteria for an article that already has one. A switch at the top of the panel shows the other label.
+The panel shows the article's current label and the Lift Wing quality estimate, then one tab per label ("GA criteria", "FA criteria"; "Critères de BA", "Critères d’AdQ"). It opens on the Good Article (Bon article) tab for an article without a label, and on the Featured Article (Article de qualité) tab for an article that already has one. In each tab, every criterion is an accordion holding its sub-criteria as cards, with a status chip on each.
 
 The criteria are summarised in the script's own words, with a link to the official wording of each one.
 

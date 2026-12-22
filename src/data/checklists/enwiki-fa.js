@@ -3,7 +3,8 @@
 
 export default {
 	rank: 2,
-	name: { en: 'Featured article', fr: 'Featured article (FA)' },
+	abbr: { en: 'FA', fr: 'FA' },
+	tab: { en: 'FA criteria', fr: 'Critères de FA' },
 	badge: { categories: [ 'Featured articles' ] },
 	page: { host: 'en.wikipedia.org', title: 'Wikipedia:Featured article criteria' },
 	criteria: [

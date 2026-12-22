@@ -7,7 +7,9 @@
  *             The panel opens on the first label the article does not have
  *             yet, or on the hardest one if it has them all. A new level
  *             (e.g. A-class between GA and FA) only needs the right rank.
- *   name      shown in the label switch, per interface language.
+ *   abbr      short name of the label (GA, AdQ…), shown as the article's
+ *             current label.
+ *   tab       title of the label's tab in the panel ("GA criteria").
  *   badge     how to tell that the article already has the label. Only
  *             categories are supported for now (read from wgCategories, so
  *             no request); other methods can be added in hasBadge(), in checklist.js.

@@ -24,8 +24,8 @@
 	justify-content: space-between;
 }
 
-.qualitychecklist-switch {
-	margin: 0.5em 0;
+.qualitychecklist-summary {
+	margin: 0.25em 0;
 }
 
 .qualitychecklist-num {
@@ -33,8 +33,17 @@
 	font-weight: bold;
 }
 
-.qualitychecklist-overall .cdx-info-chip {
-	margin-left: 0.5em;
+/* The "Overall" heading of a tab, with its status chip beside it. */
+.qualitychecklist-overall {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	margin: 0.75em 0 0.5em;
+}
+
+.qualitychecklist-overall h3 {
+	margin: 0;
+	padding: 0;
 }
 
 /* Sub-criteria: one card each, stacked inside their criterion's accordion. */
