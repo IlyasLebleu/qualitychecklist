@@ -35,7 +35,7 @@ The script contacts only Wikimedia servers: the API of the wiki you are on (page
 
 ## Repository layout
 
-The code is split into small modules in `src/`; `npm run build` bundles them into the single install file `dist/qualitychecklist.js`. `dist/` is not committed: build it, or download it from the latest *Build* run on GitHub Actions (artifact `qualitychecklist`).
+The code is split into small modules in `src/`; `npm run build` bundles them into the single install file `dist/qualitychecklist.js`. `dist/` is committed, so the install file can be taken straight from the repository. Rebuild it and commit it with every change to `src/`: CI fails if it does not match the sources.
 
 ```
 src/
@@ -48,7 +48,7 @@ src/
   i18n/                  interface messages, one file per language; i18n.js registers them
   passages.js            passages of the article that the checks point to
   liftwing.js            Lift Wing quality estimate
-tests/                   tests of the data and the logic, run with npm test
+tests/                   tests of the data, the logic and the checks, run with npm test
 rollup.config.mjs        the build
 .claude/skills/          reference skills for AI coding agents (see below)
 scripts/                 sync-skills.sh and the list of skills it copies
@@ -69,7 +69,7 @@ npm install
 npm run build       # bundle src/ into dist/qualitychecklist.js
 npm run watch       # rebuild on every change
 npm run lint        # build, then ESLint on src/ and on the bundle (Wikimedia config)
-npm test            # checks the data and which label the panel opens on
+npm test            # checks the data, which label the panel opens on, and the checks on sample articles
 ```
 
 The sources use `import`/`export` but otherwise only ES5, since the bundle is served to browsers as is: ESLint enforces it, on the sources and again on the bundle.
@@ -91,7 +91,7 @@ Run `npm run build`, open any Wikipedia article, open the browser dev tools cons
 
 ### Deployment
 
-The on-wiki copy is the published version. After a change is merged into `main`, a maintainer builds it (or downloads the artifact of the *Build* run on `main`) and copies `dist/qualitychecklist.js` to `User:<USERNAME>/qualitychecklist.js`, with an edit summary that links to the commit.
+The on-wiki copy is the published version. After a change is merged into `main`, a maintainer copies `dist/qualitychecklist.js` to `User:<USERNAME>/qualitychecklist.js`, with an edit summary that links to the commit.
 
 ## Contributing
 

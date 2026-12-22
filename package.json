@@ -8,10 +8,11 @@
     "build": "rollup -c",
     "watch": "rollup -c --watch",
     "lint": "npm run build && eslint src && eslint --no-eslintrc -c .eslintrc.dist.json dist",
-    "test": "node tests/checklists.test.mjs"
+    "test": "node tests/checklists.test.mjs && node tests/checks.test.mjs"
   },
   "devDependencies": {
     "eslint-config-wikimedia": "^0.28.2",
+    "jsdom": "^29.1.1",
     "rollup": "^4.71.1"
   },
   "type": "module"

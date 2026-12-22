@@ -4,7 +4,7 @@ This file is the shared instruction set for every AI coding agent working in thi
 
 ## What this project is
 
-A Wikipedia **user script** that shows editors a checklist to go through before nominating an article as a Good Article (GA / BA) or Featured Article (FA / AdQ). It runs in the editor's browser, inside a Wikipedia page, with the editor's own logged-in session. There is no server. The sources are ES modules in `src/`; Rollup bundles them into one install file, `dist/qualitychecklist.js`, which is what gets published on the wiki. `dist/` is generated and not committed: never edit it by hand.
+A Wikipedia **user script** that shows editors a checklist to go through before nominating an article as a Good Article (GA / BA) or Featured Article (FA / AdQ). It runs in the editor's browser, inside a Wikipedia page, with the editor's own logged-in session. There is no server. The sources are ES modules in `src/`; Rollup bundles them into one install file, `dist/qualitychecklist.js`, which is what gets published on the wiki. `dist/` is generated but committed, for easy installation: never edit it by hand, and run `npm run build` and commit the result with every change to `src/` (CI checks that it is up to date).
 
 ## Commands
 
@@ -27,7 +27,7 @@ To test the panel itself, build, then paste `dist/qualitychecklist.js` into the 
 - Add a wiki, label, check or language by adding a file or an entry where the folder's `index.js` says, not by adding special cases to the logic.
 - Interface text goes through `mw.msg()`, with messages in every file of `src/i18n/`. Criteria titles and texts are the exception: they live in `src/data/checklists/` as `{ en, fr }` objects, read with `tr()`.
 - Criteria `id`s and check ids must stay stable: never rename or reuse one.
-- Run `npm test` after changing data, checks or the selection logic. Extend `tests/checklists.test.mjs` when you add a rule it should enforce; it imports the modules directly, with stand-ins for the `mw` globals they use.
+- Run `npm test` after changing data, checks or the selection logic. Both test files import the modules directly, with stand-ins for the `mw` globals they use: `tests/checklists.test.mjs` checks the data and the label selection; `tests/checks.test.mjs` runs the checks on small hand-written articles in jsdom. Extend them when you add a rule or change a check. Write test articles yourself, following the markup MediaWiki produces; do not paste real article text.
 
 ## Skills
 

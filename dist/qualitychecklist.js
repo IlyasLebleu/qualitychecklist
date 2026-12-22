@@ -57,7 +57,8 @@
 		'qualitychecklist-bookpages-label': 'Books seem to give a page or chapter',
 		'qualitychecklist-bookpages-why': '$1 possible book references have no page or chapter number (indicative: book references take many forms).',
 		'qualitychecklist-refquality-label': 'References are complete',
-		'qualitychecklist-refquality-why': '$1 references have no title or link.',
+		'qualitychecklist-refquality-why': '$1 references have no title or link. Shortened footnotes are judged by the full citation they link to.',
+		'qualitychecklist-refquality-broken': '$1 shortened footnotes link to a citation that is not in the article.',
 		'qualitychecklist-wiki-unsupported': 'There is no checklist for this wiki yet. Supported: English and French Wikipedia, and the test wiki.'
 	};
 
@@ -105,7 +106,8 @@
 		'qualitychecklist-bookpages-label': 'Les ouvrages semblent préciser une page ou un chapitre',
 		'qualitychecklist-bookpages-why': '$1 références d’ouvrages possibles sans page ni chapitre (indicatif : les références d’ouvrages prennent de nombreuses formes).',
 		'qualitychecklist-refquality-label': 'Les références sont complètes',
-		'qualitychecklist-refquality-why': '$1 références n’ont ni titre ni lien.',
+		'qualitychecklist-refquality-why': '$1 références n’ont ni titre ni lien. Les notes abrégées sont jugées d’après la référence complète vers laquelle elles pointent.',
+		'qualitychecklist-refquality-broken': '$1 notes abrégées pointent vers une référence absente de l’article.',
 		'qualitychecklist-wiki-unsupported': 'Aucune liste de vérification pour ce wiki pour l’instant. Wikis pris en charge : Wikipédia en anglais et en français, et le wiki de test.'
 	};
 
@@ -1019,18 +1021,84 @@
 		};
 	}
 
-	function refquality( page ) {
-		var weak = page.refItems.filter( function ( li ) {
-			var text = li.textContent
-				.replace( /(Revenir plus haut en|Jump up to)\s*:?[\d\s]*/gi, '' )
-				.replace( /[\s↑^]+/g, ' ' ).trim();
-			var pageOnly = /^((op\. ?cit\.|ibid\.?|id\.|ibidem|art\. ?cit\.)[ ,]*)?(pp?\.|page|pages)\s*[\d\-–, ]+\.?$/i.test( text );
-			return !pageOnly && !li.querySelector( 'a.external, a[href^="http"]:not(.mw-cite-backlink a)' ) && text.length < 40;
+	// Text of a footnote or citation, without the "Jump up to" / "Revenir plus
+	// haut" backlinks.
+	function citationText( el ) {
+		return el.textContent
+			.replace( /(Revenir plus haut en|Jump up to)\s*:?[\d\s]*/gi, '' )
+			.replace( /[\s↑^]+/g, ' ' ).trim();
+	}
+
+	// Whether `el` has a web link, other than the footnote's own backlinks.
+	function hasWebLink( el ) {
+		return Array.prototype.some.call( el.querySelectorAll( 'a.external, a[href^="http"]' ), function ( a ) {
+			return !a.closest( '.mw-cite-backlink' );
 		} );
+	}
+
+	// Whether `el` describes a source well enough to find it: a link, or a text
+	// long enough to hold a title.
+	function describesSource( el ) {
+		return hasWebLink( el ) || citationText( el ).length >= 40;
+	}
+
+	// Ids are sometimes percent-encoded in links (#CITEREFGu%C3%A9rin1970).
+	function anchorId( href ) {
+		try {
+			return decodeURIComponent( href.slice( 1 ) );
+		} catch ( e ) {
+			return href.slice( 1 );
+		}
+	}
+
+	/*
+	 * Shortened footnotes ({{sfn}}, {{harvsp}}…) link to the full citation
+	 * elsewhere in the article: #CITEREFSmith2001 on a <cite> on the English
+	 * Wikipedia, #Smith2001 on a <span class="ouvrage"> on the French one.
+	 * Returns the full citation of each such link in the footnote, or null for a
+	 * link whose anchor is not in the article.
+	 */
+	function linkedCitations( li ) {
+		var doc = li.ownerDocument;
+		return Array.prototype.filter.call( li.querySelectorAll( 'a[href^="#"]' ), function ( a ) {
+			return !a.closest( '.mw-cite-backlink' ) && !/^#cite_(note|ref)/.test( a.getAttribute( 'href' ) );
+		} ).map( function ( a ) {
+			var target = doc.getElementById( anchorId( a.getAttribute( 'href' ) ) );
+			// An anchor template may only mark the place: then read its paragraph or list item.
+			if ( target && !describesSource( target ) ) {
+				target = target.closest( 'li, p, dd' ) || target;
+			}
+			return target;
+		} );
+	}
+
+	function refquality( page ) {
+		var weak = [];
+		var broken = [];
+		page.refItems.forEach( function ( li ) {
+			var linked = linkedCitations( li );
+			if ( linked.length ) {
+				if ( linked.indexOf( null ) !== -1 ) {
+					broken.push( li );
+				} else if ( !linked.every( describesSource ) ) {
+					weak.push( li );
+				}
+				return;
+			}
+			var text = citationText( li );
+			var pageOnly = /^((op\. ?cit\.|ibid\.?|id\.|ibidem|art\. ?cit\.)[ ,]*)?(pp?\.|page|pages)\s*[\d\-–, ]+\.?$/i.test( text );
+			if ( !pageOnly && !describesSource( li ) ) {
+				weak.push( li );
+			}
+		} );
+		var why = [ mw.msg( 'qualitychecklist-refquality-why', weak.length ) ];
+		if ( broken.length ) {
+			why.push( mw.msg( 'qualitychecklist-refquality-broken', broken.length ) );
+		}
 		return {
-			status: status( false, weak.length > 0 ),
-			why: mw.msg( 'qualitychecklist-refquality-why', weak.length ),
-			passages: weak.map( function ( li ) {
+			status: status( broken.length > 0, weak.length > 0 ),
+			why: why.join( ' ' ),
+			passages: broken.concat( weak ).map( function ( li ) {
 				return passage( li );
 			} )
 		};

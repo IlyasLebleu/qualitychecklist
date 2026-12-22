@@ -13,7 +13,7 @@ Thank you for helping! Contributions from both developers and experienced GA/FA 
 For people added to the repository: YOLO.
 For other contributors:
 1. Fork the repository, or create a branch if you have write access: `feature/<short-name>` or `fix/<short-name>`.
-2. Make your change in `src/` (never in `dist/`, which is generated).
+2. Make your change in `src/`, then run `npm run build` and commit the updated `dist/qualitychecklist.js` with it. Never edit `dist/` by hand.
 3. Run `npm run lint` and `npm test`, then test the built file on a real article (see README, *Testing a change*).
 4. Open a pull request against `main` and describe how you tested it.
 5. A maintainer reviews and merges the PR, then deploys it on-wiki.

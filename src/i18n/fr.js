@@ -42,6 +42,7 @@ export default {
 	'qualitychecklist-bookpages-label': 'Les ouvrages semblent préciser une page ou un chapitre',
 	'qualitychecklist-bookpages-why': '$1 références d’ouvrages possibles sans page ni chapitre (indicatif : les références d’ouvrages prennent de nombreuses formes).',
 	'qualitychecklist-refquality-label': 'Les références sont complètes',
-	'qualitychecklist-refquality-why': '$1 références n’ont ni titre ni lien.',
+	'qualitychecklist-refquality-why': '$1 références n’ont ni titre ni lien. Les notes abrégées sont jugées d’après la référence complète vers laquelle elles pointent.',
+	'qualitychecklist-refquality-broken': '$1 notes abrégées pointent vers une référence absente de l’article.',
 	'qualitychecklist-wiki-unsupported': 'Aucune liste de vérification pour ce wiki pour l’instant. Wikis pris en charge : Wikipédia en anglais et en français, et le wiki de test.'
 };

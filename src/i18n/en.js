@@ -42,6 +42,7 @@ export default {
 	'qualitychecklist-bookpages-label': 'Books seem to give a page or chapter',
 	'qualitychecklist-bookpages-why': '$1 possible book references have no page or chapter number (indicative: book references take many forms).',
 	'qualitychecklist-refquality-label': 'References are complete',
-	'qualitychecklist-refquality-why': '$1 references have no title or link.',
+	'qualitychecklist-refquality-why': '$1 references have no title or link. Shortened footnotes are judged by the full citation they link to.',
+	'qualitychecklist-refquality-broken': '$1 shortened footnotes link to a citation that is not in the article.',
 	'qualitychecklist-wiki-unsupported': 'There is no checklist for this wiki yet. Supported: English and French Wikipedia, and the test wiki.'
 };
