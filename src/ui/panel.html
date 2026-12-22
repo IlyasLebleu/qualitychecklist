@@ -1,33 +1,28 @@
 <!-- Vue template of the panel. See ui/panel.js for its data and methods. -->
 <div>
-	<div class="qualitychecklist-head">
-		<h2>{{ $i18n( 'qualitychecklist-title' ).text() }}</h2>
-		<cdx-button
-			weight="quiet"
-			:aria-label="$i18n( 'qualitychecklist-close' ).text()"
-			@click="close"
-		>✕</cdx-button>
-	</div>
-
-	<!-- What is known, then what is estimated. -->
-	<p v-if="supported" class="qualitychecklist-summary">
-		<strong>{{ $i18n( 'qualitychecklist-current-label' ).text() }}</strong>
-		{{ currentLabel || $i18n( 'qualitychecklist-no-label' ).text() }}
-	</p>
-	<p class="qualitychecklist-summary">
-		<strong>{{ $i18n( 'qualitychecklist-class' ).text() }}</strong> <span v-if="quality">{{ quality }}</span><span
-			v-else-if="qualityFailed">{{ $i18n( 'qualitychecklist-class-unavailable' ).text() }}</span>
-	</p>
-
+	<cdx-button
+		weight="quiet"
+		:aria-label="$i18n( 'qualitychecklist-close' ).text()"
+		@click="close"
+	>✕</cdx-button>
 	<p v-if="!supported">{{ $i18n( 'qualitychecklist-wiki-unsupported' ).text() }}</p>
 
 	<!-- One tab per label; the one to aim for next opens first. -->
 	<cdx-tabs v-else v-model:active="selected">
 		<cdx-tab v-for="tab in tabs" :key="tab.id" :name="tab.id" :label="tab.label">
-			<div class="qualitychecklist-overall">
-				<h3>{{ $i18n( 'qualitychecklist-overall' ).text() }}</h3>
+			<!-- What is known, then what is estimated. -->
+			<p v-if="supported" class="qualitychecklist-summary">
+				<strong>{{ $i18n( 'qualitychecklist-current-label' ).text() }}</strong>
+				{{ currentLabel || $i18n( 'qualitychecklist-no-label' ).text() }}
+			</p>
+			<p class="qualitychecklist-summary">
+				<strong>{{ $i18n( 'qualitychecklist-class' ).text() }}</strong> <span v-if="quality">{{ quality }}</span><span
+					v-else-if="qualityFailed">{{ $i18n( 'qualitychecklist-class-unavailable' ).text() }}</span>
+			</p>
+			<p class="qualitychecklist-overall">
+				<strong>{{ $i18n( 'qualitychecklist-overall' ).text() }}</strong>
 				<cdx-info-chip :status="chipStatus( tab.overall )">{{ chipText( tab.overall, 0 ) }}</cdx-info-chip>
-			</div>
+			</p>
 
 			<!-- A top-level criterion: an accordion holding its sub-criteria. -->
 			<cdx-accordion v-for="section in tab.sections" :key="section.key">

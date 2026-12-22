@@ -33,17 +33,19 @@
 	font-weight: bold;
 }
 
+.qualitychecklist-panel .cdx-button {
+	position: absolute;
+	top: 0.3em;
+	right: 0.3em;
+	z-index: 1001;
+}
+
 /* The "Overall" heading of a tab, with its status chip beside it. */
 .qualitychecklist-overall {
 	display: flex;
 	align-items: center;
 	gap: 0.5em;
 	margin: 0.75em 0 0.5em;
-}
-
-.qualitychecklist-overall h3 {
-	margin: 0;
-	padding: 0;
 }
 
 /* Sub-criteria: one card each, stacked inside their criterion's accordion. */
@@ -77,4 +79,8 @@
 .qualitychecklist-highlight {
 	background: var( --background-color-warning-subtle, #fef6e7 );
 	outline: 2px solid var( --color-warning, #edab00 );
+}
+
+.qualitychecklist-panel .cdx-tabs__list__item {
+	font-family: inherit;
 }
