@@ -1,0 +1,42 @@
+# Skills copied from https://github.com/fuzheado/Wikipedia-AI-Skills
+# by scripts/sync-skills.sh. One skill folder name per line.
+# Only list upstream skills here: our own skills live in .claude/skills/ too,
+# but must not be listed, so that a sync never overwrites them.
+
+# Building the user script
+wikimedia-codex
+wikimedia-i18n-l10n-for-tools
+wikimedia-security-and-privacy
+
+# Calling the APIs
+wikimedia-api-strategy
+wikimedia-api-access
+wikipedia-error-handling
+
+# Checklist criteria: current rating and nomination process
+wikimedia-page-assessment
+wikipedia-wikiprojects
+wikipedia-talk-page
+
+# Checklist criteria: structure, lead, templates, style
+wikipedia-page-anatomy
+wikimedia-wikitext
+wikipedia-templates
+
+# Checklist criteria: sources and verifiability
+wikipedia-citations
+wikipedia-reference-verifiability
+
+# Checklist criteria: neutrality and overall audit (English Wikipedia)
+wikipedia-en-article-audit
+
+# Checklist criteria: stability
+wikipedia-edit-history
+wikimedia-diffs
+
+# Checklist criteria: images
+wikimedia-commons
+
+# Automated quality signals
+wikimedia-ml-services
+xtools

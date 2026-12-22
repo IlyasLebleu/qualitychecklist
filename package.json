@@ -5,10 +5,15 @@
   "description": "Wikipedia user script: pre-nomination checklist for Good and Featured Articles",
   "license": "Unlicense",
   "scripts": {
-    "lint": "eslint src",
-    "lint:js": "eslint src"
+    "build": "rollup -c",
+    "watch": "rollup -c --watch",
+    "lint": "npm run build && eslint src && eslint --no-eslintrc -c .eslintrc.dist.json dist",
+    "test": "node tests/checklists.test.mjs && node tests/checks.test.mjs"
   },
   "devDependencies": {
-    "eslint-config-wikimedia": "^0.28.2"
-  }
+    "eslint-config-wikimedia": "^0.28.2",
+    "jsdom": "^29.1.1",
+    "rollup": "^4.71.1"
+  },
+  "type": "module"
 }
