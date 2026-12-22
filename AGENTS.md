@@ -4,25 +4,28 @@ This file is the shared instruction set for every AI coding agent working in thi
 
 ## What this project is
 
-A Wikipedia **user script** (`src/qualitychecklist.js` + `.css`) that shows editors a checklist to go through before nominating an article as a Good Article (GA / BA) or Featured Article (FA / AdQ). It runs in the editor's browser, inside a Wikipedia page, with the editor's own logged-in session. There is no server and no build step: the files in `src/` are copied as they are to the wiki.
+A Wikipedia **user script** (`src/qualitychecklist.js`) that shows editors a checklist to go through before nominating an article as a Good Article (GA / BA) or Featured Article (FA / AdQ). It runs in the editor's browser, inside a Wikipedia page, with the editor's own logged-in session. There is no server and no build step: the files in `src/` are copied as they are to the wiki.
 
 ## Commands
 
 ```sh
 npm install
-npm run lint                # ESLint + Stylelint, Wikimedia configs; CI runs this
+npm run lint                # ESLint, Wikimedia config; CI runs this
+npm test                    # checklist data and label selection, without a browser; CI runs this
 scripts/sync-skills.sh      # refresh the vendored skills (see "Skills" below)
 ```
 
-To test a change, paste the script into the browser console on a real article. There is no automated browser test yet.
+To test the panel itself, paste the script into the browser console on a real article. There is no automated browser test yet.
 
 ## Code rules
 
-- **ES5 only** in `src/`: no `let`/`const`, arrow functions, classes, template literals, `async`/`await`. MediaWiki serves user scripts untranspiled. ESLint (`wikimedia/client-es5`) enforces this.
+- **ES5 only** in `src/`: no `let`/`const`, arrow functions, classes, template literals, `async`/`await`, `Object.assign`. MediaWiki serves user scripts untranspiled. ESLint (`wikimedia/client-es5`) enforces this.
 - Load MediaWiki modules with `mw.loader.using( [...] )` before using them. Use `mw.util`, `mw.storage`, `mw.Api`, `mw.msg`; do not rewrite what they already provide.
-- All user-facing text goes through `mw.msg()`, with **both** `en` and `fr` messages.
-- Checklist item `id`s are storage keys: never rename or reuse one.
-- Keep the whole tool in one JS file and one CSS file unless the team decides otherwise. Users load it with `mw.loader.load`.
+- Keep the whole tool in one JS file, styles included (`STYLES`), unless the team decides otherwise. Users load it with `mw.loader.load`.
+- The file has separate parts, each documented at its top: `SITES` (supported wikis), `CHECKLISTS` (criteria as data), messages, `CHECKS` (automatic checks), then the logic and display. Add a wiki, label or check by adding data to these parts, not by adding special cases to the logic.
+- Interface text goes through `mw.msg()`, with **both** `en` and `fr` messages. Criteria titles and texts are the exception: they live in `CHECKLISTS` as `{ en, fr }` objects, read with `tr()`.
+- Criteria `id`s and check ids must stay stable: never rename or reuse one.
+- Run `npm test` after changing `CHECKLISTS`, `CHECKS` or the selection logic. Extend `tests/checklists.test.js` when you add a rule it should enforce. It reads the script's internals through the list of names exported on its injected `globalThis.__qc` line: add a name there if a test needs it.
 
 ## Skills
 
@@ -62,7 +65,9 @@ Do not edit files under a vendored skill folder: `scripts/sync-skills.sh` overwr
 
 ## Wikipedia-specific rules
 
-- **Criteria come from the wiki, not from the skills.** None of the skills defines the GA/FA criteria. English Wikipedia (WP:GACR, WP:FACR) and French Wikipedia (BA/AdQ criteria) differ. Write checklist items from the target wiki's own criteria page, and link to it.
+- **Criteria come from the wiki, not from the skills.** None of the skills defines the GA/FA criteria. English Wikipedia (WP:GACR, WP:FACR) and French Wikipedia (`Wikipédia:Bons articles`, `Wikipédia:Articles de qualité`) differ. Build each checklist from the target wiki's own criteria page and follow its numbering: numbered criteria and sub-criteria become `children`, and unnumbered lists on the page become groups without a `num`. Link each criterion to its anchor on the page.
+- **Paraphrase the criteria, never copy them.** Wikipedia text is CC BY-SA and this project is under the Unlicense. Write short summaries in your own words, in English and French, and link to the official wording.
+- **Attach a check to a criterion only if the criterion asks for what it measures.** For example, the GA criteria say dead links are acceptable, so `deadlinks` is not attached to any GA criterion.
 - **Read-only by default.** The script must never edit a page, a talk page or a nomination page without an explicit click by the editor, a preview or confirmation step, and an edit summary that names the tool.
 - **No XSS.** Treat wikitext, API responses and page titles as untrusted. Insert them with `.text()` or `mw.html.element()`, never `.html()` or string-built HTML. No `eval`. See "XSS Prevention" in `wikimedia-security-and-privacy`.
 - **Privacy.** Keep the editor's data in their browser (`mw.storage`). Contact only Wikimedia-hosted services, and keep the list of hosts the script contacts in the README up to date.

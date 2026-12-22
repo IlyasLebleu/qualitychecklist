@@ -6,7 +6,8 @@
   "license": "Unlicense",
   "scripts": {
     "lint": "eslint src",
-    "lint:js": "eslint src"
+    "lint:js": "eslint src",
+    "test": "node tests/checklists.test.js"
   },
   "devDependencies": {
     "eslint-config-wikimedia": "^0.28.2"

@@ -2,9 +2,25 @@
 
 A Wikipedia user script that gives editors a **pre-nomination checklist for Good Articles (GA / BA) and Featured Articles (FA / AdQ)**.
 
-On any article, it adds a **"GA/FA checklist"** link to the *Tools* menu. The link opens a panel listing the criteria to check before nominating. Your progress is saved in your browser, separately for each article.
+On any article, it adds a **"GA/FA checklist"** link to the *Tools* menu. The link opens a panel listing the criteria of the label you aim for, numbered as on the wiki's official criteria page. Automatic checks give each criterion a traffic light and list the passages to fix; criteria that cannot be checked automatically are marked as ones to judge yourself. The checks are hints for the editor, not a verdict.
 
-> Status: early development. The checklist criteria are placeholders and still need to be matched to the target wiki's actual GA/FA criteria.
+> Status: early development.
+
+## Supported wikis and labels
+
+| Wiki | Labels | Criteria page |
+|---|---|---|
+| English Wikipedia | Good article, Featured article | [WP:GACR](https://en.wikipedia.org/wiki/Wikipedia:Good_article_criteria), [WP:FACR](https://en.wikipedia.org/wiki/Wikipedia:Featured_article_criteria) |
+| French Wikipedia | Bon article, Article de qualité | [WP:BA](https://fr.wikipedia.org/wiki/Wikip%C3%A9dia:Bons_articles), [WP:AdQ](https://fr.wikipedia.org/wiki/Wikip%C3%A9dia:Articles_de_qualit%C3%A9) |
+| test.wikipedia.org | as English Wikipedia | |
+
+The panel opens on the Good Article (Bon article) criteria for an article without a label, and on the Featured Article (Article de qualité) criteria for an article that already has one. A switch at the top of the panel shows the other label.
+
+The criteria are summarised in the script's own words, with a link to the official wording of each one.
+
+## Privacy
+
+The script contacts only Wikimedia servers: the API of the wiki you are on (page history) and `api.wikimedia.org` (Lift Wing quality estimate). It stores nothing.
 
 ## Installation (on-wiki)
 
@@ -21,8 +37,8 @@ On any article, it adds a **"GA/FA checklist"** link to the *Tools* menu. The li
 
 ```
 src/
-  qualitychecklist.js    the user script
-  qualitychecklist.css   its styles
+  qualitychecklist.js    the user script, styles included
+tests/                   tests of the checklist data, run with npm test
 .claude/skills/          reference skills for AI coding agents (see below)
 scripts/                 sync-skills.sh and the list of skills it copies
 AGENTS.md, CLAUDE.md     instructions for AI coding agents
@@ -35,12 +51,23 @@ AGENTS.md, CLAUDE.md     instructions for AI coding agents
 
 ## Development
 
-Requirements: Node.js 18 or later (only needed for linting).
+Requirements: Node.js 18 or later (only needed for linting and tests).
 
 ```sh
 npm install
 npm run lint        # ESLint (Wikimedia config)
+npm test            # checks the checklist data and which label the panel opens on
 ```
+
+### Adding a label, a wiki or a check
+
+`src/qualitychecklist.js` is organised in parts, each documented at its top:
+
+- **A new label** (for example A-class on English Wikipedia): add an entry to `CHECKLISTS` with its `rank` (A-class would sit between Good and Featured article), its badge category and its criteria, then list it in the wiki's entry in `SITES`.
+- **A new wiki**: add an entry to `SITES` (its checklists and the local names of sections and maintenance tags), and its checklists to `CHECKLISTS`.
+- **A new automatic check**: add a function to `CHECKS`, its label message in English and French, and its id to the `checks` of the criteria it supports.
+
+Then run `npm test`: it fails if a criterion names a check that does not exist, if an id is repeated, or if a text is missing in English or French.
 
 ### Testing a change without publishing
 
